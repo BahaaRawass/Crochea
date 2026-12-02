@@ -8,6 +8,9 @@ import Whislist from "./pages/Whislist";
 import Cart from "./pages/Cart";
 import ProductDetails from "./pages/ProductDetails";
 import About from "./pages/About";
+import ARPage from "./pages/ARPage";
+import BuildCrochet from "./pages/BuildCrochet";
+import AIPage from "./pages/AIPage";
 
 const router = createBrowserRouter([
   {
@@ -45,6 +48,18 @@ const router = createBrowserRouter([
       {
         path: "/about",
         element: <About />,
+      },
+      {
+        path: "/ar",
+        element: <ARPage />,
+      },
+      {
+        path: "/build-crochet",
+        element: <BuildCrochet />,
+      },
+      {
+        path: "/ai",
+        element: <AIPage />,
       },
     ],
   },
