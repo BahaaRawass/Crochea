@@ -11,6 +11,7 @@ import About from "./pages/About";
 import ARPage from "./pages/ARPage";
 import BuildCrochet from "./pages/BuildCrochet";
 import AIPage from "./pages/AIPage";
+import Library from "./pages/Library";
 
 const router = createBrowserRouter([
   {
@@ -60,6 +61,10 @@ const router = createBrowserRouter([
       {
         path: "/ai",
         element: <AIPage />,
+      },
+      {
+        path: "/library",
+        element: <Library />,
       },
     ],
   },
