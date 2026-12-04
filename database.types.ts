@@ -30,31 +30,142 @@ export type Database = {
         }
         Relationships: []
       }
+      FeaturedProducts: {
+        Row: {
+          id: number
+          position: number
+          product_id: number
+          section: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          position: number
+          product_id: number
+          section: string
+        }
+        Update: {
+          id?: number
+          position?: number
+          product_id?: number
+          section?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "FeaturedProducts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      HomeCategoryTiles: {
+        Row: {
+          category_id: number | null
+          id: number
+          image: string
+          link: string | null
+          position: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: number | null
+          id?: number
+          image: string
+          link?: string | null
+          position: number
+          title: string
+        }
+        Update: {
+          category_id?: number | null
+          id?: number
+          image?: string
+          link?: string | null
+          position?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "HomeCategoryTiles_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "Categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       Products: {
         Row: {
+          category_id: number | null
           created_at: string
           description: string | null
           id: number
           images: string[]
           name: string
-          price: number
+          price: number | null
         }
         ComputedFields: never
         Insert: {
+          category_id?: number | null
           created_at?: string
           description?: string | null
           id?: number
           images: string[]
           name: string
-          price: number
+          price?: number | null
         }
         Update: {
+          category_id?: number | null
           created_at?: string
           description?: string | null
           id?: number
           images?: string[]
           name?: string
-          price?: number
+          price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "Categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Reviews: {
+        Row: {
+          avatar: string | null
+          body: string | null
+          created_at: string
+          headline: string
+          id: number
+          is_featured: boolean
+          rating: number
+          reviewer_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar?: string | null
+          body?: string | null
+          created_at?: string
+          headline: string
+          id?: number
+          is_featured?: boolean
+          rating: number
+          reviewer_name: string
+        }
+        Update: {
+          avatar?: string | null
+          body?: string | null
+          created_at?: string
+          headline?: string
+          id?: number
+          is_featured?: boolean
+          rating?: number
+          reviewer_name?: string
         }
         Relationships: []
       }

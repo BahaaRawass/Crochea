@@ -21,6 +21,27 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Agbalumo";
+  src: url("/fonts/agbalumo-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ADLaM Display";
+  src: url("/fonts/adlam-display-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 .crochea-header {
   position: sticky;
   top: 0;
