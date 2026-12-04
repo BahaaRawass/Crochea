@@ -1,1 +1,434 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.crochea-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  container-type: inline-size;
+  color: white;
+  font-family: "Inter", Arial, sans-serif;
+}
+
+.crochea-header__bar {
+  /* The Home frame clips the original wave to a 1728 × 118 strip. */
+  display: grid;
+  grid-template-columns: 122fr 292fr 188fr 767fr 153fr 87fr 119fr;
+  grid-template-rows: 78fr 40fr;
+  align-items: center;
+  aspect-ratio: 1728 / 118;
+  background: url("/images/wave.svg") center / 100% 100% no-repeat;
+}
+
+.crochea-header__brand {
+  grid-area: 1 / 2;
+}
+
+.crochea-header img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.crochea-header__nav {
+  grid-area: 1 / 4;
+  display: grid;
+  grid-template-columns: 138fr 210fr 137fr 181fr 101fr;
+  align-items: center;
+  font-size: 1.279cqw;
+  line-height: 1.22;
+  white-space: nowrap;
+}
+
+.crochea-header__nav a {
+  justify-self: start;
+  padding-block: 0.45em;
+}
+
+.crochea-header__nav a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.crochea-header__nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.crochea-header a:focus-visible {
+  outline: 2px solid #57273a;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.crochea-header__actions {
+  grid-area: 1 / 6;
+  display: grid;
+  grid-template-columns: 38fr 38fr;
+  gap: 12.64%;
+  align-items: center;
+}
+
+@container (max-width: 1023px) {
+  .crochea-header__bar {
+    aspect-ratio: auto;
+    grid-template: "brand actions" auto "nav nav" auto / 1fr auto;
+    row-gap: 2px;
+    padding: 8px clamp(12px, 5cqw, 46px) 36px;
+    background-image:
+      url("/images/wave.svg"), linear-gradient(#ff8fa6, #ff8fa6);
+    background-size:
+      max(100%, 820px) 74px,
+      100% calc(100% - 40px);
+    background-position:
+      center bottom,
+      center top;
+  }
+
+  .crochea-header__brand {
+    grid-area: brand;
+    width: clamp(138px, 29cqw, 220px);
+  }
+
+  .crochea-header__actions {
+    grid-area: actions;
+    display: flex;
+    gap: 0;
+  }
+
+  .crochea-header__actions a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .crochea-header__actions img {
+    width: 30px;
+  }
+
+  .crochea-header__nav {
+    grid-area: nav;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    font-size: clamp(13px, 2.7cqw, 17px);
+  }
+}
+
+@container (max-width: 359px) {
+  .crochea-header__nav {
+    justify-content: center;
+    column-gap: 16px;
+  }
+}
+
+.crochea-footer {
+  --footer-pink: #ff8fa6;
+  container-type: inline-size;
+  background: white;
+  color: var(--footer-pink);
+  font-family: "Inter", Arial, sans-serif;
+  line-height: 1.2;
+}
+
+.crochea-footer__inner {
+  width: 86.11%;
+  margin-inline: auto;
+  padding-block: 3.25em 0.875em;
+  font-size: 0.92593cqw; /* 16px in the 1728px Home frame */
+}
+
+.crochea-footer__columns {
+  display: grid;
+  grid-template-columns: 754fr 734fr;
+}
+
+.crochea-footer__intro {
+  min-width: 0;
+  max-width: 30.3125em;
+}
+
+.crochea-footer__intro > a {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.crochea-footer__logo {
+  width: 14.4375em;
+  height: auto;
+}
+
+.crochea-footer__story {
+  margin-block: 1.625em 1.375em;
+  color: black;
+}
+
+.crochea-footer h2 {
+  font-size: 1.38125em;
+  font-weight: 700;
+}
+
+.crochea-footer__heading-row,
+.crochea-footer__feed-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.625em;
+}
+
+.crochea-footer__heading-row p {
+  font-size: 1.06875em;
+}
+
+.crochea-footer__signup {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: 3.8125em;
+  margin-top: 0.625em;
+  padding: 0.25em;
+  border: 0.1em solid var(--footer-pink);
+  border-radius: 10em;
+}
+
+.crochea-footer__signup input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 1.1em 0.5em;
+  border-radius: inherit;
+  color: black;
+}
+
+.crochea-footer__signup input::placeholder {
+  color: #b0aaaa;
+  opacity: 1;
+}
+
+.crochea-footer__signup button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625em;
+  padding-inline: 1.15em;
+  background: var(--footer-pink);
+  border-radius: inherit;
+  color: white;
+  font-weight: 600;
+}
+
+.crochea-footer__signup svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.crochea-footer__studio {
+  min-width: 0;
+  padding-top: 0.1875em;
+}
+
+.crochea-footer__collections {
+  display: grid;
+  grid-template-columns: 14.375em 1fr;
+  margin-top: 0.5em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--footer-pink);
+}
+
+.crochea-footer__collections li {
+  font-size: 1.06875em;
+  line-height: 1.29;
+}
+
+.crochea-footer__collections ul:first-child li:first-child {
+  font-size: 1.25625em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.crochea-footer__feed-title {
+  margin-top: 1em;
+  padding-bottom: 0.375em;
+  border-bottom: 1px solid var(--footer-pink);
+}
+
+.crochea-footer__feed-title span {
+  font-size: 1.25625em;
+}
+
+.crochea-footer__feed-row {
+  align-items: flex-start;
+  margin-top: 0.8125em;
+}
+
+.crochea-footer__photos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5em;
+  width: 27.25em;
+  max-width: 100%;
+}
+
+.crochea-footer__photos li {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.517em;
+}
+
+.crochea-footer__photos img {
+  width: 100%;
+  height: auto;
+}
+
+.crochea-footer__photo-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(207 130 130 / 45%);
+}
+
+.crochea-footer__photo-overlay img {
+  width: 1.4em;
+  filter: invert(1);
+}
+
+.crochea-footer__social {
+  min-width: 10.75em;
+}
+
+.crochea-footer__social ul,
+.crochea-footer__legal,
+.crochea-footer__legal ul {
+  display: flex;
+  align-items: center;
+}
+
+.crochea-footer__social ul {
+  gap: 0.4em;
+  margin-top: 0.45em;
+}
+
+.crochea-footer__social img {
+  width: 1.5em;
+  height: 1.5em;
+  opacity: 0.3;
+}
+
+.crochea-footer__legal {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.625em 1.5em;
+  margin-top: 2em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--footer-pink);
+  color: black;
+  font-size: 0.75625em;
+  font-weight: 700;
+}
+
+.crochea-footer__legal small {
+  font-size: inherit;
+}
+
+.crochea-footer__legal ul {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75em 1.25em;
+  text-decoration: underline;
+}
+
+.crochea-footer a:hover {
+  text-decoration: underline;
+}
+
+.crochea-footer :focus-visible {
+  outline: 2px solid #57273a;
+  outline-offset: 2px;
+}
+
+@container (max-width: 1199px) {
+  .crochea-footer__inner {
+    width: 92%;
+    font-size: 0.875rem;
+  }
+
+  .crochea-footer__columns {
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 2.5em;
+  }
+
+  .crochea-footer__feed-row {
+    flex-wrap: wrap;
+    row-gap: 1.25em;
+  }
+}
+
+@container (max-width: 799px) {
+  .crochea-footer__inner {
+    width: min(90%, 36rem);
+    padding-block: 2.5em 1.5em;
+    font-size: 0.9375rem;
+  }
+
+  .crochea-footer__columns {
+    grid-template-columns: 1fr;
+    gap: 2.25em;
+  }
+
+  .crochea-footer__intro {
+    max-width: none;
+  }
+
+  .crochea-footer__collections {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1em;
+  }
+
+  .crochea-footer__heading-row {
+    flex-wrap: wrap;
+    row-gap: 0.25em;
+  }
+
+  .crochea-footer__signup input {
+    padding-inline-start: 0.75em;
+    font-size: 0.875em;
+  }
+
+  .crochea-footer__signup button {
+    gap: 0.4em;
+    padding-inline: 0.8em;
+  }
+
+  .crochea-footer__photos {
+    width: 100%;
+  }
+
+  .crochea-footer__photos li {
+    border-radius: 1em;
+  }
+
+  .crochea-footer__legal {
+    text-align: center;
+    line-height: 1.6;
+  }
+}
