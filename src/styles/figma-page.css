@@ -1,0 +1,96 @@
+/*
+ * Shared setup for pages drawn from the Crochea Figma file.
+ *
+ * Each page is a "canvas" the size of its 1728px-wide Figma frame.
+ * --u is one Figma pixel, scaled to the browser width, so the page
+ * looks the same as the design on any desktop screen.
+ * Elements are placed with the box() helper in src/utils/figmaLayout.ts.
+ */
+
+@font-face {
+  font-family: "Agbalumo";
+  src: url("/fonts/agbalumo-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat-latin-variable.woff") format("woff");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.figma-page {
+  --pink: #ff8fa6;
+  --pink-light: #fec8d5;
+  container-type: inline-size;
+  overflow-x: clip;
+  font-family: "Inter", Arial, sans-serif;
+  line-height: normal;
+  color: black;
+}
+
+.figma-canvas {
+  --u: calc(100cqw / 1728);
+  position: relative;
+}
+
+/* On desktop the page starts under the wavy header, like in Figma. */
+@media (min-width: 1024px) {
+  .figma-canvas {
+    margin-top: calc(-118 * var(--u));
+  }
+}
+
+/* Everything on the canvas is placed absolutely (low specificity on purpose). */
+.figma-canvas :where(div, img, span, h1, h2, h3, p, a, button, input, textarea, label, legend, ul, ol, li, article, fieldset) {
+  position: absolute;
+}
+
+/* Elements inside a .figma-flow wrapper flow normally (the wrapper itself is placed). */
+.figma-canvas :where(.figma-flow *) {
+  position: static;
+}
+
+.figma-canvas :where(img) {
+  display: block;
+  max-width: none;
+}
+
+.figma-canvas :focus-visible {
+  outline: 2px solid #57273a;
+  outline-offset: 2px;
+}
+
+/* Reusable pieces --------------------------------------------------- */
+
+/* Big curly titles ("About Us", "Our Story"…) */
+.figma-title {
+  font-family: "Agbalumo", cursive;
+  font-weight: 400;
+  font-size: calc(71 * var(--u));
+  white-space: nowrap;
+}
+
+/* The pink wavy band between sections */
+.figma-wave {
+  height: calc(47.55 * var(--u));
+  pointer-events: none;
+}
+
+/* Pink pill buttons */
+.figma-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--pink);
+  color: white;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.figma-pill:hover {
+  filter: brightness(1.05);
+}

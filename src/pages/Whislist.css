@@ -1,0 +1,104 @@
+/* Wishlist page — colours and shapes. Positions are set in Whislist.tsx. */
+
+/* Fill the space above the footer, even on screens taller than the design. */
+.wishlist {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.wishlist__canvas {
+  flex: 1;
+  min-height: calc(824 * var(--u)); /* Figma frame height 1177 minus the footer */
+}
+
+.wishlist__bg {
+  background: var(--pink-light);
+}
+
+.wishlist__title,
+.wishlist__empty {
+  color: var(--pink);
+}
+
+.wishlist__empty {
+  text-align: center;
+}
+
+/* Card ------------------------------------------------------------- */
+
+.wishlist-card__back {
+  background: var(--pink);
+  border-radius: calc(30 * var(--u));
+}
+
+.wishlist-card__frame {
+  background: white;
+  border: calc(1.7 * var(--u)) solid var(--pink);
+  border-radius: calc(30 * var(--u));
+}
+
+.wishlist-card__photo--frame {
+  border-radius: calc(30 * var(--u));
+}
+
+.wishlist-card__heart {
+  padding: 0;
+  cursor: pointer;
+}
+
+.wishlist-card__heart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wishlist-card__heart path {
+  fill: var(--pink);
+  stroke: var(--pink);
+  stroke-width: 2.56;
+  stroke-linejoin: round;
+  transition: fill 0.15s;
+}
+
+/* Hovering the heart shows it "unfilled": a click removes the item. */
+.wishlist-card__heart:hover path {
+  fill: white;
+}
+
+/* The "+" button: white circle with a pink dot inside. */
+.wishlist-card__plus {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+.wishlist-card__plus > span {
+  position: static;
+  grid-area: 1 / 1;
+}
+
+.wishlist-card__plus-dot {
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.wishlist-card__plus-sign {
+  color: white;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateY(-0.06em);
+}
+
+.wishlist-card__name,
+.wishlist-card__price {
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.wishlist-card__name {
+  color: white;
+}
