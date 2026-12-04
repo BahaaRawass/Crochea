@@ -169,6 +169,49 @@ export type Database = {
         }
         Relationships: []
       }
+      ShopShowcase: {
+        Row: {
+          category_id: number | null
+          id: number
+          image: string | null
+          position: number
+          product_id: number
+          section: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: number | null
+          id?: number
+          image?: string | null
+          position: number
+          product_id: number
+          section: string
+        }
+        Update: {
+          category_id?: number | null
+          id?: number
+          image?: string | null
+          position?: number
+          product_id?: number
+          section?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ShopShowcase_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "Categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ShopShowcase_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       Users: {
         Row: {
           created_at: string
