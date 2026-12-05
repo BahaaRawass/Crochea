@@ -1,5 +1,7 @@
-import { Link, NavLink } from "react-router-dom";
-import { HeartIcon, ShoppingCartIcon } from "lucide-react";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { HeartIcon, LogOut, ShoppingCartIcon, UserRound } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
 
 const navigation = [
   { to: "/", label: "Home" },
@@ -10,6 +12,28 @@ const navigation = [
 ];
 
 export default function Header() {
+  const { Session, SignOut } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setLogoutError("");
+    try {
+      if (await SignOut()) {
+        navigate("/login", { replace: true });
+      } else {
+        setLogoutError("Couldn't sign out. Please try again.");
+      }
+    } catch {
+      setLogoutError("Couldn't sign out. Please try again.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <header className="crochea-header">
       <div className="crochea-header__bar">
@@ -41,8 +65,21 @@ export default function Header() {
           <NavLink to="/cart" aria-label="Shopping cart">
             <ShoppingCartIcon size={30} />
           </NavLink>
+          {Session ? (
+            <button type="button" className="crochea-header__account" onClick={handleSignOut}
+              disabled={signingOut} title="Sign out">
+              <LogOut aria-hidden="true" />
+              <span>{signingOut ? "Signing out…" : "Sign out"}</span>
+            </button>
+          ) : (
+            <NavLink className="crochea-header__account" to="/login" title="Log in">
+              <UserRound aria-hidden="true" />
+              <span>Log in</span>
+            </NavLink>
+          )}
         </div>
       </div>
+      {Session && logoutError && <p className="crochea-header__auth-error" role="alert">{logoutError}</p>}
     </header>
   );
 }
