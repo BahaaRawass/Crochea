@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crochea · AR test</title>
+  <!-- Temporary page to try AR on a phone before the real AR page is built. -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #ffc2d1; color: #1f1f1f; text-align: center; }
+    h1 { margin: 20px 0 4px; color: #f2879f; font-size: 30px; }
+    p { margin: 6px 16px; }
+    model-viewer { width: 100%; height: 60vh; background: white; }
+    .btn { display: inline-block; margin: 10px 6px; padding: 14px 26px; border: 0; border-radius: 40px; background: #f2879f; color: white; font-size: 18px; font-weight: 700; text-decoration: none; }
+    .btn--outline { background: white; color: #f2879f; border: 2px solid #f2879f; }
+    #status { font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Pink crochet tote</h1>
+  <p>Drag to spin the bag. Then tap the button and point your camera at a table.</p>
+
+  <model-viewer id="bag" src="/models/pink-crochet-tote.glb" ios-src="/models/pink-crochet-tote.usdz"
+    alt="Pink crochet tote in 3D" camera-controls auto-rotate shadow-intensity="1"
+    ar ar-modes="scene-viewer webxr quick-look" ar-scale="fixed" ar-placement="floor">
+    <button slot="ar-button" class="btn">View in your room</button>
+  </model-viewer>
+
+  <p>If the button above does nothing on Android, try this one:</p>
+  <a id="android" class="btn btn--outline" href="#">Open Google AR (Android)</a>
+  <p id="ar-message">Checking your phone…</p>
+
+  <script>
+    const MODEL = "https://raw.githubusercontent.com/BahaaRawass/crochea/Ali/public/models/pink-crochet-tote.glb";
+    document.getElementById("android").href =
+      "intent://arvr.google.com/scene-viewer/1.0?file=" + encodeURIComponent(MODEL) +
+      "&mode=ar_preferred&resizable=false&title=" + encodeURIComponent("Pink crochet tote") +
+      "#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;" +
+      "S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=com.google.ar.core") + ";end;";
+
+    const bag = document.getElementById("bag");
+    bag.addEventListener("load", () => {
+      document.getElementById("ar-message").textContent = bag.canActivateAR
+        ? "Your phone supports AR ✓"
+        : "AR is not available in this browser. Open this page in Chrome (Android) or Safari (iPhone).";
+    });
+    bag.addEventListener("ar-status", (e) => {
+      if (e.detail.status === "failed") document.getElementById("ar-message").textContent = "AR could not start. Try the second button.";
+    });
+  </script>
+</body>
+</html>
