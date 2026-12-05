@@ -96,6 +96,66 @@ export type Database = {
           },
         ]
       }
+      LibraryDesigns: {
+        Row: {
+          colors: Json
+          created_at: string
+          creator_name: string
+          elements: string | null
+          id: number
+          image: string
+          is_public: boolean
+          kind: string
+          ordered: boolean
+          product_id: number | null
+          prompt: string | null
+          size: string | null
+          title: string
+          yarn: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          colors?: Json
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: number
+          image: string
+          is_public?: boolean
+          kind: string
+          ordered?: boolean
+          product_id?: number | null
+          prompt?: string | null
+          size?: string | null
+          title: string
+          yarn?: string | null
+        }
+        Update: {
+          colors?: Json
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: number
+          image?: string
+          is_public?: boolean
+          kind?: string
+          ordered?: boolean
+          product_id?: number | null
+          prompt?: string | null
+          size?: string | null
+          title?: string
+          yarn?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "LibraryDesigns_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       Products: {
         Row: {
           care: string | null

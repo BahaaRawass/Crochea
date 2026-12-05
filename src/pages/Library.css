@@ -1,0 +1,422 @@
+/*
+ * Library page — the "Library" frame of the Crochea Figma file.
+ * It sits on the Shop canvas (Shop.css): lengths are design pixels × --u.
+ */
+
+.library {
+  --pink-deep: #d9607a;
+  --ink: #1f1f1f;
+  --blush: #fff0f3;
+}
+
+/* Heading -------------------------------------------------------------- */
+
+.library-heading__kicker,
+.library-heading__title,
+.library-heading__subtitle {
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.library-heading__kicker {
+  font-family: "Montserrat", "Inter", sans-serif;
+  font-size: calc(60 * var(--u));
+  font-weight: 500;
+  line-height: 0.846;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: black;
+}
+
+.library-heading__title {
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(165 * var(--u));
+  font-weight: 400;
+  line-height: calc(170 * var(--u));
+  letter-spacing: 0.01em;
+  color: var(--pink);
+}
+
+.library-heading__subtitle {
+  font-size: calc(22 * var(--u));
+  color: #5a5a5a;
+}
+
+/* Filters -------------------------------------------------------------- */
+
+.library-filters {
+  display: flex;
+}
+
+.library-pill {
+  position: static;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(60 * var(--u));
+  padding: 0 calc(34 * var(--u));
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font-size: calc(28 * var(--u));
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.library-pill:not(.library-pill--active):hover {
+  background: #fff3f6;
+}
+
+.library-pill--active {
+  background: var(--pink);
+  color: white;
+}
+
+.library-count {
+  margin: 0;
+  translate: -100% 0;
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+  color: var(--pink-deep);
+  white-space: nowrap;
+}
+
+/* Cards ---------------------------------------------------------------- */
+
+.library-card {
+  background: white;
+  box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgb(217 97 122 / 12%);
+  animation: library-card-in 260ms ease-out both;
+}
+
+@keyframes library-card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.library-card__photo {
+  overflow: hidden;
+  background: var(--pink-soft);
+}
+
+.library-card__photo img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.library-card__photo img[data-loaded] {
+  opacity: 1;
+}
+
+/* Shimmer until the picture (or the card) has loaded. */
+.library-card__photo::before,
+.library-card--skeleton .library-bar {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f6e4e9 25%, #fdf2f5 50%, #f6e4e9 75%) 0 0 / 200% 100%;
+  animation: shop-shimmer 1.4s linear infinite;
+}
+
+.library-card__photo:has(img[data-loaded])::before {
+  content: none;
+}
+
+.library-card--skeleton {
+  animation: none;
+}
+
+.library-card--skeleton .library-bar {
+  inset: auto;
+  border-radius: calc(8 * var(--u));
+}
+
+.library-badge {
+  padding: calc(6 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.library-badge--ai {
+  background: var(--pink);
+  color: white;
+}
+
+.library-card__title {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--pink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.library-card__title a {
+  position: static;
+  color: inherit;
+  text-decoration: none;
+}
+
+.library-card__title a:hover {
+  text-decoration: underline;
+}
+
+.library-card__prompt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(16 * var(--u));
+  font-style: italic;
+  line-height: 1.4;
+  color: #666;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.library-card__choices,
+.library-card__creator {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.library-card__choices {
+  gap: calc(6 * var(--u));
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  color: #555;
+}
+
+.library-card__choices *,
+.library-card__creator * {
+  position: static;
+}
+
+.library-swatch {
+  flex: none;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 calc(1.5 * var(--u)) #e3d6d9;
+}
+
+.library-card__divider {
+  background: #f6dce3;
+}
+
+.library-card__creator {
+  gap: calc(8 * var(--u));
+  font-size: calc(14 * var(--u));
+  color: #8a8a8a;
+}
+
+.library-avatar {
+  display: grid;
+  place-items: center;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--pink);
+  font-weight: 600;
+}
+
+.library-card__name {
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.library-ordered {
+  padding: calc(5 * var(--u)) calc(10 * var(--u));
+  border-radius: calc(44.4 * var(--u));
+  background: var(--blush);
+  color: var(--pink-deep);
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+}
+
+/* Empty, error, load more ---------------------------------------------- */
+
+.library-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(18 * var(--u));
+  background: white;
+  text-align: center;
+}
+
+.library-empty * {
+  position: static;
+  margin: 0;
+}
+
+.library-empty h2 {
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(52 * var(--u));
+  font-weight: 400;
+  color: var(--pink);
+}
+
+.library-empty p {
+  font-size: calc(22 * var(--u));
+  color: #555;
+}
+
+.library-empty a {
+  padding: calc(14 * var(--u)) calc(36 * var(--u));
+  border-radius: calc(44.4 * var(--u));
+  background: var(--pink);
+  color: white;
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.library-error {
+  margin: 0;
+  text-align: center;
+  font-size: calc(20 * var(--u));
+  color: var(--pink-deep);
+}
+
+.library-more {
+  box-sizing: border-box;
+  border: calc(2 * var(--u)) solid var(--pink);
+  background: white;
+  color: var(--pink);
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.library-more:hover:not(:disabled) {
+  background: #fff3f6;
+}
+
+.library-more:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* "Make your own" panel ------------------------------------------------ */
+
+.library-cta {
+  position: absolute;
+  background: var(--pink);
+  color: white;
+}
+
+.library-cta__title {
+  position: absolute;
+  margin: 0;
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(71 * var(--u));
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.library-cta__text {
+  margin: 0;
+  font-size: calc(22 * var(--u));
+  line-height: 1.45;
+}
+
+.library-steps {
+  position: absolute !important;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  counter-reset: step;
+}
+
+.library-steps li {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  counter-increment: step;
+}
+
+.library-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  background: white;
+  color: var(--pink);
+  font-size: calc(18 * var(--u));
+}
+
+.library-cta__buttons {
+  display: flex;
+  gap: calc(16 * var(--u));
+}
+
+.library-button {
+  position: static;
+  padding: calc(16 * var(--u)) calc(30 * var(--u));
+  border: calc(2 * var(--u)) solid white;
+  border-radius: calc(44.4 * var(--u));
+  color: white;
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 150ms ease-out;
+}
+
+.library-button:hover {
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+.library-button--solid {
+  background: white;
+  color: var(--pink);
+}
+
+.library-cta__art {
+  box-sizing: border-box;
+  border: calc(6 * var(--u)) solid white;
+  object-fit: cover;
+}
+
+.library-cta__art--small {
+  border: calc(4 * var(--u)) solid var(--pink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-card,
+  .library-card__photo::before,
+  .library-card--skeleton .library-bar {
+    animation: none;
+  }
+
+  .library-card__photo img,
+  .library-button {
+    transition: none;
+  }
+}

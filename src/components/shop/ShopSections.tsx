@@ -29,7 +29,7 @@ export function CardRow({ slots, items, loading = false }: { slots: CardSlot[] |
   );
 }
 
-function Waves({ left, right, tone }: { left: [number, number]; right: [number, number]; tone: "pink" | "light" }) {
+export function Waves({ left, right, tone }: { left: [number, number]; right: [number, number]; tone: "pink" | "light" }) {
   return (
     <>
       <img className="shop-abs" style={box(left[0], left[1], 0, 1432.95, 47.55)} src={`/images/shop/wave-left-${tone}.svg`} alt="" />
@@ -38,7 +38,7 @@ function Waves({ left, right, tone }: { left: [number, number]; right: [number, 
   );
 }
 
-function Stripes({ dx, top, height }: { dx: number; top: number; height: number }) {
+export function Stripes({ dx, top, height }: { dx: number; top: number; height: number }) {
   return (
     <>
       {STRIPE_LEFTS.map((left) => (
