@@ -5,15 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Crochea · AR test</title>
   <!-- Temporary page to try AR on a phone before the real AR page is built. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"
+      }
+    }
+  </script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #ffc2d1; color: #1f1f1f; text-align: center; }
     h1 { margin: 20px 0 4px; color: #f2879f; font-size: 30px; }
     p { margin: 6px 16px; }
-    model-viewer { width: 100%; height: 60vh; background: white; }
-    .btn { display: inline-block; margin: 10px 6px; padding: 14px 26px; border: 0; border-radius: 40px; background: #f2879f; color: white; font-size: 18px; font-weight: 700; text-decoration: none; }
+    model-viewer { width: 100%; height: 55vh; background: white; }
+    .btn { display: inline-block; margin: 10px 6px; padding: 14px 26px; border: 0; border-radius: 40px; background: #f2879f; color: white; font: 700 18px system-ui, sans-serif; text-decoration: none; }
     .btn--outline { background: white; color: #f2879f; border: 2px solid #f2879f; }
-    #status { font-size: 14px; color: #555; }
+    .btn--small { font-size: 15px; padding: 10px 18px; }
+    #ar-message { font-size: 16px; font-weight: 600; }
+    #checks { list-style: none; padding: 0 16px; margin: 0 auto 10px; max-width: 420px; text-align: left; font-size: 15px; line-height: 1.7; }
+
+    /* Shown on top of the camera while AR runs. */
+    #ar-overlay { display: none; position: fixed; inset: 0; font-family: system-ui, sans-serif; }
+    #ar-overlay.on { display: block; }
+    #ar-hint { position: absolute; top: 24px; left: 16px; right: 16px; padding: 12px 16px; border-radius: 20px; background: rgb(255 255 255 / 88%); color: #d9607a; font-size: 17px; font-weight: 700; }
+    #ar-controls { position: absolute; bottom: 32px; left: 0; right: 0; display: flex; justify-content: center; gap: 12px; }
   </style>
 </head>
 <body>
@@ -22,7 +38,7 @@
 
   <model-viewer id="bag" src="models/pink-crochet-tote.glb" ios-src="models/pink-crochet-tote.usdz"
     alt="Pink crochet tote in 3D" camera-controls auto-rotate shadow-intensity="1"
-    ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor">
+    ar ar-modes="quick-look">
     <button slot="ar-button" style="display:none"></button>
   </model-viewer>
 
@@ -31,18 +47,25 @@
   <p id="ar-message">Tap button 1 first. If nothing happens, tap button 2.</p>
 
   <h2 style="color:#f2879f;margin:22px 0 6px">Phone check</h2>
-  <ul id="checks" style="list-style:none;padding:0 16px;margin:0 auto 10px;max-width:420px;text-align:left;font-size:15px;line-height:1.7"></ul>
+  <ul id="checks"></ul>
   <p style="font-size:14px">Missing something? Install or update these, then reload this page:</p>
-  <a class="btn btn--outline" style="font-size:15px;padding:10px 18px" href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a>
-  <a class="btn btn--outline" style="font-size:15px;padding:10px 18px" href="https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox">Google app</a>
+  <a class="btn btn--outline btn--small" href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play Services for AR</a>
+  <a class="btn btn--outline btn--small" href="https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox">Google app</a>
   <p style="height:30px"></p>
+
+  <div id="ar-overlay">
+    <div id="ar-hint">Move your phone slowly over a table…</div>
+    <div id="ar-controls">
+      <button id="ar-rotate" class="btn btn--outline btn--small" type="button">↻ Turn</button>
+      <button id="ar-close" class="btn btn--small" type="button">✕ Close</button>
+    </div>
+  </div>
 
   <script>
     const MODEL = "https://raw.githubusercontent.com/BahaaRawass/crochea/Ali/public/models/pink-crochet-tote.glb";
-    const bag = document.getElementById("bag");
     const message = document.getElementById("ar-message");
     const checks = document.getElementById("checks");
-    const say = (text) => (message.textContent = text);
+    window.say = (text) => (message.textContent = text);
     const row = (label, value) => {
       const li = document.createElement("li");
       li.textContent = (value === true ? "✅ " : value === false ? "❌ " : "ℹ️ ") + label + (typeof value === "string" ? ": " + value : "");
@@ -54,18 +77,6 @@
       "&mode=ar_only&resizable=false&title=" + encodeURIComponent("Pink crochet tote") +
       "#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;" +
       "S.browser_fallback_url=" + encodeURIComponent("https://play.google.com/store/apps/details?id=com.google.ar.core") + ";end;";
-
-    document.getElementById("in-chrome").addEventListener("click", async () => {
-      if (!bag.loaded) return say("The bag is still loading, wait a second and tap again.");
-      if (!bag.canActivateAR) return say("Chrome on this phone can't start AR. Try button 2, and check the list below.");
-      say("Starting the camera… move your phone slowly over a table.");
-      try { await bag.activateAR(); } catch (error) { say("AR could not start: " + error.message); }
-    });
-    bag.addEventListener("ar-status", (e) => {
-      if (e.detail.status === "failed") say("AR could not start in Chrome. Try button 2.");
-      if (e.detail.status === "session-started") say("AR is running ✓");
-    });
-    bag.addEventListener("error", () => say("The 3D bag could not load. Check your internet."));
 
     (async () => {
       const ua = navigator.userAgent;
@@ -82,6 +93,138 @@
       try { xr = !!navigator.xr && (await navigator.xr.isSessionSupported("immersive-ar")); } catch {}
       row("AR inside Chrome (needs Google Play Services for AR)", xr);
     })();
+  </script>
+
+  <!-- AR in Chrome with WebXR: find the table, tap to place the bag at its real size. -->
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+
+    const button = document.getElementById("in-chrome");
+    const overlay = document.getElementById("ar-overlay");
+    const hint = document.getElementById("ar-hint");
+    let bagModel = null;
+
+    async function loadBag() {
+      if (bagModel) return bagModel;
+      const draco = new DRACOLoader().setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+      const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync(document.getElementById("bag").src);
+      bagModel = gltf.scene;
+      return bagModel;
+    }
+
+    function softShadow() {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 128;
+      const ctx = canvas.getContext("2d");
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, "rgba(0,0,0,0.45)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      const plane = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.46, 0.24),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthWrite: false }),
+      );
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.y = 0.002;
+      return plane;
+    }
+
+    async function startAR() {
+      if (!navigator.xr || !(await navigator.xr.isSessionSupported("immersive-ar").catch(() => false))) {
+        say("Chrome says AR is not available on this phone. Try button 2.");
+        return;
+      }
+      say("Loading the bag…");
+      const model = await loadBag();
+
+      const session = await navigator.xr.requestSession("immersive-ar", {
+        requiredFeatures: ["hit-test"],
+        optionalFeatures: ["dom-overlay"],
+        domOverlay: { root: overlay },
+      });
+      overlay.classList.add("on");
+      hint.textContent = "Move your phone slowly over a table…";
+
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.xr.enabled = true;
+      renderer.xr.setReferenceSpaceType("local");
+      document.body.appendChild(renderer.domElement);
+      await renderer.xr.setSession(session);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera();
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xbbbbbb, 2.2));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+      sun.position.set(0.5, 1, 0.4);
+      scene.add(sun);
+
+      // Pink ring that sits on the surface the phone is pointing at.
+      const reticle = new THREE.Mesh(
+        new THREE.RingGeometry(0.08, 0.1, 40).rotateX(-Math.PI / 2),
+        new THREE.MeshBasicMaterial({ color: 0xf2879f }),
+      );
+      reticle.matrixAutoUpdate = false;
+      reticle.visible = false;
+      scene.add(reticle);
+
+      const placed = new THREE.Group();
+      placed.add(model, softShadow());
+      placed.visible = false;
+      scene.add(placed);
+
+      const viewerSpace = await session.requestReferenceSpace("viewer");
+      const hitSource = await session.requestHitTestSource({ space: viewerSpace });
+
+      // A tap on the screen places (or moves) the bag where the ring is.
+      session.addEventListener("select", () => {
+        if (!reticle.visible) return;
+        placed.position.setFromMatrixPosition(reticle.matrix);
+        placed.visible = true;
+        hint.textContent = "Tap again to move it · ↻ to turn it";
+      });
+      // Taps on the Turn / Close buttons are not placements.
+      overlay.addEventListener("beforexrselect", (e) => { if (e.target.closest("button")) e.preventDefault(); });
+      document.getElementById("ar-rotate").onclick = () => (placed.rotation.y += Math.PI / 4);
+      document.getElementById("ar-close").onclick = () => session.end();
+
+      session.addEventListener("end", () => {
+        overlay.classList.remove("on");
+        renderer.setAnimationLoop(null);
+        renderer.domElement.remove();
+        renderer.dispose();
+        placed.remove(model);
+        say("AR closed. Tap button 1 to try again.");
+      });
+
+      renderer.setAnimationLoop((time, frame) => {
+        if (frame) {
+          const hits = frame.getHitTestResults(hitSource);
+          const pose = hits.length ? hits[0].getPose(renderer.xr.getReferenceSpace()) : null;
+          reticle.visible = !!pose;
+          if (pose) {
+            reticle.matrix.fromArray(pose.transform.matrix);
+            if (!placed.visible) hint.textContent = "Tap the screen to place the bag";
+          } else if (!placed.visible) {
+            hint.textContent = "Move your phone slowly over a table…";
+          }
+        }
+        renderer.render(scene, camera);
+      });
+      say("AR is running ✓");
+    }
+
+    button.addEventListener("click", () => {
+      startAR().catch((error) => {
+        overlay.classList.remove("on");
+        say("AR could not start: " + (error?.message || error));
+      });
+    });
   </script>
 </body>
 </html>
