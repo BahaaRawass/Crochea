@@ -12,6 +12,7 @@ import ARPage from "./pages/ARPage";
 import BuildCrochet from "./pages/BuildCrochet";
 import AIPage from "./pages/AIPage";
 import Library from "./pages/Library";
+import AuthPage from "./pages/Auth";
 
 const router = createBrowserRouter([
   {
