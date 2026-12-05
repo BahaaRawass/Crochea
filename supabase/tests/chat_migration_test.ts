@@ -19,7 +19,7 @@ Deno.test("chat ownership, saved history, completed replay and failed-turn recov
     `);
     await db.exec(
       await Deno.readTextFile(
-        new URL("../migrations/20261205090000_persistent_ai_chat.sql", import.meta.url),
+        new URL("../migrations/20261205135958_persistent_ai_chat.sql", import.meta.url),
       ),
     );
     const owner = crypto.randomUUID(),

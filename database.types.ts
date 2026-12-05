@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      Categories: {
+        Row: {
+          id: number
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          name: string
+        }
+        Update: {
+          id?: number
+          name?: string
+        }
+        Relationships: []
+      }
       conversations: {
         Row: {
           created_at: string
@@ -36,77 +52,6 @@ export type Database = {
           title?: string
           updated_at?: string
           user_id?: string
-        }
-        Relationships: []
-      }
-      messages: {
-        Row: {
-          attempt_id: string | null
-          content: string
-          conversation_id: string
-          created_at: string
-          id: number
-          image_description: string | null
-          image_number: number | null
-          image_path: string | null
-          lease_until: string | null
-          request_id: string
-          role: string
-          source_image_number: number | null
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          attempt_id?: string | null
-          content: string
-          conversation_id: string
-          created_at?: string
-          id?: never
-          image_description?: string | null
-          image_number?: number | null
-          image_path?: string | null
-          lease_until?: string | null
-          request_id: string
-          role: string
-          source_image_number?: number | null
-          user_id: string
-        }
-        Update: {
-          attempt_id?: string | null
-          content?: string
-          conversation_id?: string
-          created_at?: string
-          id?: number
-          image_description?: string | null
-          image_number?: number | null
-          image_path?: string | null
-          lease_until?: string | null
-          request_id?: string
-          role?: string
-          source_image_number?: number | null
-          user_id?: string
-        }
-        Relationships: [{
-          foreignKeyName: "messages_conversation_id_user_id_fkey"
-          columns: ["conversation_id", "user_id"]
-          isOneToOne: false
-          referencedRelation: "conversations"
-          referencedColumns: ["id", "user_id"]
-        }]
-      }
-      Categories: {
-        Row: {
-          id: number
-          name: string
-        }
-        ComputedFields: never
-        Insert: {
-          id?: number
-          name: string
-        }
-        Update: {
-          id?: number
-          name?: string
         }
         Relationships: []
       }
@@ -233,6 +178,63 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "Products"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          attempt_id: string | null
+          content: string
+          conversation_id: string
+          created_at: string
+          id: number
+          image_description: string | null
+          image_number: number | null
+          image_path: string | null
+          lease_until: string | null
+          request_id: string
+          role: string
+          source_image_number: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id?: string | null
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: never
+          image_description?: string | null
+          image_number?: number | null
+          image_path?: string | null
+          lease_until?: string | null
+          request_id: string
+          role: string
+          source_image_number?: number | null
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string | null
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: never
+          image_description?: string | null
+          image_number?: number | null
+          image_path?: string | null
+          lease_until?: string | null
+          request_id?: string
+          role?: string
+          source_image_number?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_user_id_fkey"
+            columns: ["conversation_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id", "user_id"]
           },
         ]
       }
@@ -413,11 +415,19 @@ export type Database = {
     }
     Functions: {
       begin_chat_turn: {
-        Args: { p_message: string; p_request: string; p_conversation?: string }
+        Args: { p_conversation?: string; p_message: string; p_request: string }
         Returns: Json
       }
       finish_chat_turn: {
-        Args: { p_user: string; p_request: string; p_attempt: string; p_reply: string; p_path?: string; p_description?: string; p_source?: number }
+        Args: {
+          p_attempt: string
+          p_description?: string
+          p_path?: string
+          p_reply: string
+          p_request: string
+          p_source?: number
+          p_user: string
+        }
         Returns: undefined
       }
     }
