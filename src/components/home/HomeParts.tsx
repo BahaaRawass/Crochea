@@ -1,9 +1,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { HEART_PATH } from "./icons";
 import { u } from "./layout";
-
-const HEART_PATH =
-  "M15.7848 10.121C13.154 3.94598 3.94619 4.60368 3.94619 12.4961C3.94619 20.3885 15.7848 26.9657 15.7848 26.9657C15.7848 26.9657 27.6234 20.3885 27.6234 12.4961C27.6234 4.60368 18.4156 3.94598 15.7848 10.121Z";
 
 type HeartButtonProps = {
   productName: string;

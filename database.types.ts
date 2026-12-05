@@ -98,6 +98,18 @@ export type Database = {
       }
       Products: {
         Row: {
+          care: string | null
+          colors: Json
+          customizable: boolean
+          customization: string | null
+          dimensions: string | null
+          hook_size: string | null
+          in_stock: boolean
+          making_time: string | null
+          stitches: string[]
+          weight_grams: number | null
+          yarn: string | null
+          yarn_weight: string | null
           category_id: number | null
           created_at: string
           description: string | null
@@ -108,6 +120,18 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          care?: string | null
+          colors?: Json
+          customizable?: boolean
+          customization?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
+          in_stock?: boolean
+          making_time?: string | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
           category_id?: number | null
           created_at?: string
           description?: string | null
@@ -117,6 +141,18 @@ export type Database = {
           price?: number | null
         }
         Update: {
+          care?: string | null
+          colors?: Json
+          customizable?: boolean
+          customization?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
+          in_stock?: boolean
+          making_time?: string | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
           category_id?: number | null
           created_at?: string
           description?: string | null
