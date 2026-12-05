@@ -14,6 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      messages: {
+        Row: {
+          attempt_id: string | null
+          content: string
+          conversation_id: string
+          created_at: string
+          id: number
+          image_description: string | null
+          image_number: number | null
+          image_path: string | null
+          lease_until: string | null
+          request_id: string
+          role: string
+          source_image_number: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id?: string | null
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: never
+          image_description?: string | null
+          image_number?: number | null
+          image_path?: string | null
+          lease_until?: string | null
+          request_id: string
+          role: string
+          source_image_number?: number | null
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string | null
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: number
+          image_description?: string | null
+          image_number?: number | null
+          image_path?: string | null
+          lease_until?: string | null
+          request_id?: string
+          role?: string
+          source_image_number?: number | null
+          user_id?: string
+        }
+        Relationships: [{
+          foreignKeyName: "messages_conversation_id_user_id_fkey"
+          columns: ["conversation_id", "user_id"]
+          isOneToOne: false
+          referencedRelation: "conversations"
+          referencedColumns: ["id", "user_id"]
+        }]
+      }
       Categories: {
         Row: {
           id: number
@@ -30,33 +110,283 @@ export type Database = {
         }
         Relationships: []
       }
-      Products: {
+      FeaturedProducts: {
         Row: {
-          created_at: string
-          description: string | null
           id: number
-          images: string[]
-          name: string
-          price: number
+          position: number
+          product_id: number
+          section: string
         }
         ComputedFields: never
         Insert: {
-          created_at?: string
-          description?: string | null
           id?: number
-          images: string[]
-          name: string
-          price: number
+          position: number
+          product_id: number
+          section: string
         }
         Update: {
+          id?: number
+          position?: number
+          product_id?: number
+          section?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "FeaturedProducts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      HomeCategoryTiles: {
+        Row: {
+          category_id: number | null
+          id: number
+          image: string
+          link: string | null
+          position: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: number | null
+          id?: number
+          image: string
+          link?: string | null
+          position: number
+          title: string
+        }
+        Update: {
+          category_id?: number | null
+          id?: number
+          image?: string
+          link?: string | null
+          position?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "HomeCategoryTiles_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "Categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      LibraryDesigns: {
+        Row: {
+          colors: NonNullable<Json>
+          created_at: string
+          creator_name: string
+          elements: string | null
+          id: number
+          image: string
+          is_public: boolean
+          kind: string
+          ordered: boolean
+          product_id: number | null
+          prompt: string | null
+          size: string | null
+          title: string
+          yarn: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          colors?: NonNullable<Json>
           created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: never
+          image: string
+          is_public?: boolean
+          kind: string
+          ordered?: boolean
+          product_id?: number | null
+          prompt?: string | null
+          size?: string | null
+          title: string
+          yarn?: string | null
+        }
+        Update: {
+          colors?: NonNullable<Json>
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: never
+          image?: string
+          is_public?: boolean
+          kind?: string
+          ordered?: boolean
+          product_id?: number | null
+          prompt?: string | null
+          size?: string | null
+          title?: string
+          yarn?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "LibraryDesigns_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Products: {
+        Row: {
+          care: string | null
+          category_id: number | null
+          colors: NonNullable<Json>
+          created_at: string
+          customizable: boolean
+          customization: string | null
+          description: string | null
+          dimensions: string | null
+          hook_size: string | null
+          id: number
+          images: string[]
+          in_stock: boolean
+          making_time: string | null
+          name: string
+          price: number | null
+          stitches: string[]
+          weight_grams: number | null
+          yarn: string | null
+          yarn_weight: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          care?: string | null
+          category_id?: number | null
+          colors?: NonNullable<Json>
+          created_at?: string
+          customizable?: boolean
+          customization?: string | null
           description?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
+          id?: number
+          images: string[]
+          in_stock?: boolean
+          making_time?: string | null
+          name: string
+          price?: number | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
+        }
+        Update: {
+          care?: string | null
+          category_id?: number | null
+          colors?: NonNullable<Json>
+          created_at?: string
+          customizable?: boolean
+          customization?: string | null
+          description?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
           id?: number
           images?: string[]
+          in_stock?: boolean
+          making_time?: string | null
           name?: string
-          price?: number
+          price?: number | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "Products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "Categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      Reviews: {
+        Row: {
+          avatar: string | null
+          body: string | null
+          created_at: string
+          headline: string
+          id: number
+          is_featured: boolean
+          rating: number
+          reviewer_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar?: string | null
+          body?: string | null
+          created_at?: string
+          headline: string
+          id?: number
+          is_featured?: boolean
+          rating: number
+          reviewer_name: string
+        }
+        Update: {
+          avatar?: string | null
+          body?: string | null
+          created_at?: string
+          headline?: string
+          id?: number
+          is_featured?: boolean
+          rating?: number
+          reviewer_name?: string
         }
         Relationships: []
+      }
+      ShopShowcase: {
+        Row: {
+          category_id: number | null
+          id: number
+          image: string | null
+          position: number
+          product_id: number
+          section: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: number | null
+          id?: number
+          image?: string | null
+          position: number
+          product_id: number
+          section: string
+        }
+        Update: {
+          category_id?: number | null
+          id?: number
+          image?: string | null
+          position?: number
+          product_id?: number
+          section?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ShopShowcase_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "Categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ShopShowcase_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       Users: {
         Row: {
@@ -82,7 +412,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      begin_chat_turn: {
+        Args: { p_message: string; p_request: string; p_conversation?: string }
+        Returns: Json
+      }
+      finish_chat_turn: {
+        Args: { p_user: string; p_request: string; p_attempt: string; p_reply: string; p_path?: string; p_description?: string; p_source?: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
