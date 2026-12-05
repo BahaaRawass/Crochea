@@ -1,0 +1,299 @@
+/*
+ * Shop page — built from the "shop" frame and the category frames of the
+ * Crochea Figma file. Lengths are design pixels × --u (1728 design px = page width).
+ */
+
+.shop {
+  --pink: #ff8fa6;
+  --pink-soft: #fec8d5;
+  container-type: inline-size;
+  overflow-x: clip;
+  font-family: "Inter", Arial, sans-serif;
+  line-height: normal;
+}
+
+.shop__canvas {
+  --u: calc(100cqw / 1728);
+  position: relative;
+  /* Start at the top of the Figma frame: the header strip (118px) overlaps it. */
+  margin-top: calc(-118 * var(--u));
+}
+
+/* Everything on the canvas is placed absolutely (low specificity, so classes can override). */
+.shop__canvas :where(div, img, span, h1, h2, h3, p, a, button, article, nav, svg) {
+  position: absolute;
+}
+
+.shop__canvas :where(section, ul, li, .shop-card__link, .shop-hero__heading) {
+  position: static;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop__canvas :where(img) {
+  display: block;
+  max-width: none;
+}
+
+.shop__canvas :where(article, span, div, img, button, nav) {
+  transform-origin: 0 0;
+}
+
+.shop__canvas :focus-visible {
+  outline: 2px solid #57273a;
+  outline-offset: 2px;
+}
+
+.shop__error {
+  padding: 1rem;
+  text-align: center;
+  color: var(--pink);
+}
+
+.shop__visually-hidden {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Page shapes ---------------------------------------------------------- */
+
+.shop-band,
+.shop-stripe {
+  background: var(--pink-soft);
+}
+
+.shop-panel {
+  background: var(--pink);
+}
+
+.shop-title {
+  margin: 0;
+  font-family: "Agbalumo", "Inter", cursive;
+  font-weight: 400;
+  color: white;
+  white-space: nowrap;
+}
+
+.shop-title--pink {
+  color: var(--pink);
+}
+
+.shop-see-more {
+  box-sizing: border-box;
+  border: calc(1.66 * var(--u)) solid white;
+  background: var(--pink);
+  color: white;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* Filter pills --------------------------------------------------------- */
+
+.shop-filters {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.shop-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-filters__list {
+  display: flex;
+  width: max-content;
+}
+
+.shop-filters__pill {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font-weight: 400;
+  line-height: normal;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.shop-filters__pill--active {
+  background: var(--pink);
+  color: white;
+}
+
+.shop-filters__pill:not(.shop-filters__pill--active):hover {
+  background: #fff3f6;
+}
+
+/* Product cards -------------------------------------------------------- */
+
+.shop-card__photo {
+  overflow: hidden;
+}
+
+.shop-card__photo img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Shop crops already match their box; other photos (e.g. Similar Items) are cropped to fit. */
+  object-fit: cover;
+}
+
+.shop-card__stroke {
+  box-sizing: border-box;
+  border: 0 solid var(--pink);
+  pointer-events: none;
+}
+
+.shop-card__name,
+.shop-card__price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shop-plus {
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+.shop-plus__dot {
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.shop-plus__sign {
+  color: white;
+  font-weight: 600;
+  line-height: normal;
+}
+
+/* Hero ("All" view) ---------------------------------------------------- */
+
+.shop-hero__define {
+  font-family: "Montserrat", "Inter", sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.846;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: black;
+}
+
+.shop-hero__style {
+  font-weight: 900;
+  letter-spacing: 0.5em;
+  white-space: nowrap;
+  color: var(--pink);
+}
+
+.shop-hero__panel {
+  background: var(--pink);
+}
+
+.shop-hero__title {
+  margin: 0;
+  font-family: "Agbalumo", "Inter", cursive;
+  line-height: 1.006;
+  color: white;
+}
+
+.shop-hero__subtitle {
+  margin: 0;
+  color: white;
+}
+
+.shop-hero__featured {
+  margin: 0;
+  font-weight: 700;
+  color: white;
+  white-space: nowrap;
+}
+
+.shop-hero__loved {
+  background: white;
+}
+
+.shop-hero__loved-text {
+  margin: 0;
+  line-height: 1.006;
+  color: black;
+}
+
+.shop-hero__feature {
+  color: white;
+  text-align: center;
+  white-space: pre-line;
+}
+
+/* Switching views and loading ----------------------------------------- */
+
+.shop__view {
+  inset: 0;
+  animation: shop-view-in 220ms ease-out;
+}
+
+@keyframes shop-view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shop-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Soft shimmer behind a photo until it has downloaded, then the photo fades in. */
+.shop-card__photo::before,
+.shop-card--skeleton .shop-card__bar {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f6e4e9 25%, #fdf2f5 50%, #f6e4e9 75%) 0 0 / 200% 100%;
+  animation: shop-shimmer 1.4s linear infinite;
+}
+
+.shop-card__photo:has(img[data-loaded])::before {
+  content: none;
+}
+
+.shop-card__photo img {
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.shop-card__photo img[data-loaded] {
+  opacity: 1;
+}
+
+.shop-card--skeleton .shop-card__bar {
+  inset: auto;
+  border-radius: calc(9 * var(--u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop__view,
+  .shop-card__photo::before,
+  .shop-card--skeleton .shop-card__bar {
+    animation: none;
+  }
+
+  .shop-card__photo img {
+    transition: none;
+  }
+}

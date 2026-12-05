@@ -1,0 +1,362 @@
+/*
+ * Home page — built from the "Home" frame of the Crochea Figma file.
+ * Lengths are design pixels × --u, where 1728 design pixels = page width.
+ */
+
+.home {
+  --pink: #ff8fa6;
+  --pink-light: #ffd1dc;
+  --card-grey: #f7f7f7;
+  --beige: #ebdad0;
+  container-type: inline-size;
+  overflow-x: clip;
+  font-family: "Inter", Arial, sans-serif;
+  line-height: normal;
+}
+
+.home__canvas {
+  --u: calc(100cqw / 1728);
+  position: relative;
+  height: calc(4962 * var(--u)); /* frame height 5433 minus header and footer */
+}
+
+/* Everything on the canvas is placed absolutely (low specificity, so classes can override). */
+.home__canvas :where(div, img, span, h1, h2, h3, p, a, button, article, figure, figcaption, svg) {
+  position: absolute;
+}
+
+/* Card-wide links and quotes are wrappers: their children are placed on the card. */
+.home__canvas :where(.home-best-card__link, .home-new-card__link, .home-category__link, .home-bag__link, .home-review__quote) {
+  position: static;
+}
+
+.home__canvas :where(img) {
+  display: block;
+  max-width: none;
+}
+
+.home__error {
+  padding: 1rem;
+  text-align: center;
+  color: var(--pink);
+}
+
+/* Shared pieces ------------------------------------------------------- */
+
+.home-panel,
+.home-reviews__band,
+.home-bag__pill,
+.home-bag__card {
+  background: var(--pink);
+}
+
+.home-stripe {
+  background: var(--pink-light);
+}
+
+.home-title {
+  font-family: "Agbalumo", "Inter", cursive;
+  font-weight: 400;
+  font-size: calc(60 * var(--u));
+  color: white;
+  white-space: nowrap;
+}
+
+.home-title--pink {
+  color: var(--pink);
+}
+
+.home-heart {
+  display: block;
+  cursor: pointer;
+}
+
+.home-heart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.home-heart path {
+  fill: white;
+  stroke: var(--pink);
+}
+
+.home-heart[aria-pressed="true"] path {
+  fill: var(--pink);
+}
+
+.home-plus {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+.home-plus__dot {
+  position: static;
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.home-plus__sign {
+  position: static;
+  grid-area: 1 / 1;
+  color: white;
+  font-weight: 600;
+  line-height: normal;
+  transform: translateY(-0.094em);
+}
+
+.home-see-more {
+  border-radius: calc(35.87 * var(--u));
+  background: var(--pink);
+  color: white;
+}
+
+.home-see-more--outlined {
+  border: calc(1.616 * var(--u)) solid white;
+}
+
+.home-see-more__label {
+  left: calc(57.36 * var(--u));
+  top: calc(13.84 * var(--u));
+  font-size: calc(20.645 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.home-see-more__arrow {
+  left: calc(159.1 * var(--u));
+  top: calc(6.47 * var(--u));
+  width: calc(35.39 * var(--u));
+  height: calc(35.39 * var(--u));
+}
+
+.home-stars {
+  overflow: visible;
+}
+
+.home__canvas :focus-visible {
+  outline: 2px solid #57273a;
+  outline-offset: 2px;
+}
+
+/* Hero ---------------------------------------------------------------- */
+
+.home-hero__panel {
+  border-radius: calc(111.19 * var(--u));
+  background: var(--pink);
+}
+
+.home-hero__photo {
+  object-fit: fill;
+}
+
+.home-hero__title {
+  font-weight: 400;
+  color: white;
+}
+
+.home-hero__line {
+  font-family: "Agbalumo", cursive;
+  font-size: calc(110.846 * var(--u));
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* In Figma each title line sits under an empty first line. */
+.home-hero__line::before {
+  content: "\200B";
+  display: block;
+}
+
+.home-hero__line--second::before {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+}
+
+.home-hero__tagline {
+  font-family: "ADLaM Display", sans-serif;
+  font-size: calc(34.46 * var(--u));
+  color: white;
+  white-space: nowrap;
+}
+
+.home-hero__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(117.592 * var(--u));
+  background: white;
+  color: var(--pink);
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+}
+
+/* Best Seller cards ---------------------------------------------------- */
+
+.home-best-card {
+  border-radius: calc(23.916 * var(--u));
+  background: white;
+}
+
+.home-best-card__photo {
+  overflow: hidden;
+  border-radius: calc(23.916 * var(--u));
+  background: var(--beige);
+}
+
+.home-best-card__photo img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.home-best-card__name,
+.home-best-card__price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.home-best-card__name {
+  color: var(--pink);
+  font-weight: 700;
+}
+
+.home-best-card__price {
+  color: black;
+  font-weight: 600;
+}
+
+/* New Items cards ------------------------------------------------------ */
+
+.home-new-card {
+  border-radius: calc(29.863 * var(--u));
+  background: var(--card-grey);
+}
+
+.home-new-card__photo {
+  border-radius: calc(29.863 * var(--u));
+  object-fit: cover;
+}
+
+.home-new-card__name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--pink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Shop by Category ----------------------------------------------------- */
+
+.home-category {
+  border-radius: calc(29.993 * var(--u));
+  background: var(--pink);
+}
+
+.home-category__photo {
+  box-sizing: border-box;
+  border: calc(1.714 * var(--u)) solid var(--pink);
+  border-radius: calc(29.993 * var(--u));
+  object-fit: cover;
+}
+
+.home-category__title {
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Customization ------------------------------------------------------- */
+
+.home-feature {
+  border-radius: calc(27.944 * var(--u));
+  background: var(--card-grey);
+}
+
+.home-feature__inner {
+  border-radius: calc(25.548 * var(--u));
+  background: var(--pink-light);
+}
+
+.home-feature__title {
+  color: var(--pink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-feature__text {
+  color: black;
+}
+
+.home-feature__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(24.369 * var(--u));
+  background: var(--pink);
+  color: white;
+  white-space: nowrap;
+}
+
+/* Bags Arrivals ------------------------------------------------------- */
+
+.home-bag__pill {
+  border-radius: calc(71 * var(--u));
+}
+
+.home-bag__card {
+  border-radius: calc(47.522 * var(--u));
+}
+
+.home-bag__name,
+.home-bag__price {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.home-bag__name {
+  color: white;
+}
+
+.home-bag__price {
+  color: black;
+}
+
+/* Reviews ------------------------------------------------------------- */
+
+.home-review {
+  margin: 0;
+  border-radius: calc(55.792 * var(--u));
+  background: white;
+}
+
+.home-review__circle {
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.home-review__name {
+  color: var(--pink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.home-review__quote {
+  margin: 0;
+}
+
+.home-review__quote p {
+  color: var(--pink);
+  white-space: nowrap;
+}
