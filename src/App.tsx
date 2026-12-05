@@ -65,7 +65,13 @@ const router = createBrowserRouter([
       {
         path: "/library",
         element: <Library />,
-      },
+      },{
+        path: "/login",
+        element: <AuthPage mode="login" />,
+      },{
+        path: "/signup",
+        element: <AuthPage mode="signup" />,
+      }
     ],
   },
 ]);
