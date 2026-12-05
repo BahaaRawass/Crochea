@@ -2,14 +2,23 @@ import type { ReactNode } from "react";
 import type { ShopShowcaseItem } from "../../types/shop";
 import { Link } from "react-router-dom";
 import { u } from "../home/layout";
-import ShopCard from "./ShopCard";
+import ShopCard, { ShopCardSkeleton } from "./ShopCard";
 import { box } from "./place";
 import type { CardSlot } from "./types";
 import { STRIPE_LEFTS, type CategoryView } from "./views";
 
 /** Cards of one section: the n-th product fills the n-th slot of the design. */
-export function CardRow({ slots, items }: { slots: CardSlot[] | undefined; items: ShopShowcaseItem[] }) {
+export function CardRow({ slots, items, loading = false }: { slots: CardSlot[] | undefined; items: ShopShowcaseItem[]; loading?: boolean }) {
   if (!slots) return null;
+  if (loading) {
+    return (
+      <>
+        {slots.map((slot, index) => (
+          <ShopCardSkeleton key={index} slot={slot} />
+        ))}
+      </>
+    );
+  }
   return (
     <>
       {items.map((item) => {
@@ -68,11 +77,11 @@ export function AllBackground() {
   );
 }
 
-export function AllArrivals({ slots, items }: { slots: CardSlot[]; items: ShopShowcaseItem[] }) {
+export function AllArrivals({ slots, items, loading }: { slots: CardSlot[]; items: ShopShowcaseItem[]; loading: boolean }) {
   return (
     <>
       <ArrivalsPanel x={226} y={2458} titleAt={[651, 2480]}>
-        <CardRow slots={slots} items={items} />
+        <CardRow slots={slots} items={items} loading={loading} />
       </ArrivalsPanel>
       <div aria-hidden="true">
         <Waves left={[-57, 3302]} right={[1241, 3303]} tone="pink" />
@@ -95,22 +104,22 @@ export function CategoryBackground({ view }: { view: CategoryView }) {
   );
 }
 
-export function SimilarItems({ slots, items }: { slots: CardSlot[] | undefined; items: ShopShowcaseItem[] }) {
+export function SimilarItems({ slots, items, loading }: { slots: CardSlot[] | undefined; items: ShopShowcaseItem[]; loading: boolean }) {
   return (
     <section aria-labelledby="shop-similar-title">
       <h2 id="shop-similar-title" className="shop-title shop-title--pink" style={{ ...box(650, 1293), fontSize: u(71) }}>
         Similar Items
       </h2>
-      <CardRow slots={slots} items={items} />
+      <CardRow slots={slots} items={items} loading={loading} />
     </section>
   );
 }
 
-export function CategoryArrivals({ view, slots, items }: { view: CategoryView; slots: CardSlot[]; items: ShopShowcaseItem[] }) {
+export function CategoryArrivals({ view, slots, items, loading }: { view: CategoryView; slots: CardSlot[]; items: ShopShowcaseItem[]; loading: boolean }) {
   return (
     <>
       <ArrivalsPanel x={view.panel[0]} y={view.panel[1]} titleAt={view.arrivalsTitle}>
-        <CardRow slots={slots} items={items} />
+        <CardRow slots={slots} items={items} loading={loading} />
       </ArrivalsPanel>
       <div aria-hidden="true">
         <Waves left={view.stripesBottomWaves.left} right={view.stripesBottomWaves.right} tone="pink" />

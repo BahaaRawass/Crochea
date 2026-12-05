@@ -233,3 +233,66 @@
   text-align: center;
   white-space: pre-line;
 }
+
+/* Switching views and loading ----------------------------------------- */
+
+.shop__view {
+  inset: 0;
+  animation: shop-view-in 220ms ease-out;
+}
+
+@keyframes shop-view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shop-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Soft shimmer behind a photo until it has downloaded, then the photo fades in. */
+.shop-card__photo::before,
+.shop-card--skeleton .shop-card__bar {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f6e4e9 25%, #fdf2f5 50%, #f6e4e9 75%) 0 0 / 200% 100%;
+  animation: shop-shimmer 1.4s linear infinite;
+}
+
+.shop-card__photo:has(img[data-loaded])::before {
+  content: none;
+}
+
+.shop-card__photo img {
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.shop-card__photo img[data-loaded] {
+  opacity: 1;
+}
+
+.shop-card--skeleton .shop-card__bar {
+  inset: auto;
+  border-radius: calc(9 * var(--u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop__view,
+  .shop-card__photo::before,
+  .shop-card--skeleton .shop-card__bar {
+    animation: none;
+  }
+
+  .shop-card__photo img {
+    transition: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, type Ref } from "react";
 import { Link } from "react-router-dom";
 import type { Category } from "../../types/categories";
 import { u } from "../home/layout";
@@ -8,6 +9,9 @@ type ShopFiltersProps = {
   activeId: number | null;
   x: number;
   y: number;
+  /** Called when a pill is hovered or focused, to get that view ready early. */
+  onPreview?: (categoryId: number | null) => void;
+  ref?: Ref<HTMLElement>;
 };
 
 /** Order of the pills in the design; categories missing from it follow by id. */
@@ -19,7 +23,8 @@ function designRank(category: Category) {
 }
 
 /** The row of category pills ("All", "Bags", …). It scrolls sideways like the design's clipped row. */
-export default function ShopFilters({ categories, activeId, x, y }: ShopFiltersProps) {
+export default function ShopFilters({ categories, activeId, x, y, onPreview, ref }: ShopFiltersProps) {
+  const listRef = useRef<HTMLUListElement>(null);
   const pills = [
     { id: null, label: "All", width: 107 },
     ...[...categories]
@@ -27,9 +32,21 @@ export default function ShopFilters({ categories, activeId, x, y }: ShopFiltersP
       .map((category) => ({ id: category.id, label: category.name ?? "", width: 232 })),
   ];
 
+  // Keep the selected pill visible when the row is wider than the page (e.g. "Best seller").
+  useLayoutEffect(() => {
+    const row = listRef.current?.parentElement;
+    const pill = listRef.current?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!row || !pill) return;
+    const left = pill.offsetLeft;
+    const right = left + pill.offsetWidth;
+    if (left < row.scrollLeft || right > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = right - row.clientWidth;
+    }
+  }, [activeId, categories.length]);
+
   return (
-    <nav className="shop-filters" style={box(x, y, 0, 1277, 60)} aria-label="Filter products by category">
-      <ul className="shop-filters__list" style={{ gap: u(20) }}>
+    <nav ref={ref} className="shop-filters" style={box(x, y, 0, 1277, 60)} aria-label="Filter products by category">
+      <ul ref={listRef} className="shop-filters__list" style={{ gap: u(20) }}>
         {pills.map((pill) => {
           const active = pill.id === activeId;
           return (
@@ -40,6 +57,9 @@ export default function ShopFilters({ categories, activeId, x, y }: ShopFiltersP
                 style={{ width: u(pill.width), height: u(59.94), fontSize: u(28) }}
                 aria-current={active ? "page" : undefined}
                 preventScrollReset
+                onMouseEnter={() => onPreview?.(pill.id)}
+                onFocus={() => onPreview?.(pill.id)}
+                onTouchStart={() => onPreview?.(pill.id)}
               >
                 {pill.label}
               </Link>

@@ -2,17 +2,18 @@ import type { Data } from "../types/generic";
 import type { ShopShowcaseItem } from "../types/shop";
 import { supabaseClient } from "../utils/supabase";
 
-/** Products shown in one Shop view: `null` is the "All" view, otherwise a category id. */
-export async function fetchShopShowcase(categoryId: number | null) {
-  const query = supabaseClient
-    .from("ShopShowcase")
-    .select("section, position, image, product:Products(id, name, price, images)")
-    .order("section")
-    .order("position");
+export type ShopShowcaseRow = ShopShowcaseItem & { category_id: number | null };
 
-  const data = (await (categoryId === null
-    ? query.is("category_id", null)
-    : query.eq("category_id", categoryId))) as Data<ShopShowcaseItem[]>;
+/**
+ * Every product slot of every Shop view in one request (about 120 small rows),
+ * so switching between filters needs no further loading.
+ */
+export async function fetchShopShowcase() {
+  const data = (await supabaseClient
+    .from("ShopShowcase")
+    .select("category_id, section, position, image, product:Products(id, name, price, images)")
+    .order("section")
+    .order("position")) as Data<ShopShowcaseRow[]>;
 
   return data;
 }

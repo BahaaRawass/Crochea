@@ -1,9 +1,19 @@
+import type { SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
 import type { ShopShowcaseItem } from "../../types/shop";
 import { HeartButton } from "../home/HomeParts";
 import { formatPrice, u } from "../home/layout";
 import { box } from "./place";
 import type { CardSlot } from "./types";
+
+/** Photos fade in once downloaded; until then the box shows a soft shimmer. */
+function markLoaded(event: SyntheticEvent<HTMLImageElement>) {
+  event.currentTarget.dataset.loaded = "true";
+}
+
+function markIfLoaded(img: HTMLImageElement | null) {
+  if (img?.complete && img.naturalWidth > 0) img.dataset.loaded = "true";
+}
 
 type ShopCardProps = {
   slot: CardSlot;
@@ -37,7 +47,7 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
             background: photo[6] ?? undefined,
           }}
         >
-          {image && <img src={image} alt="" loading="lazy" />}
+          {image && <img src={image} alt="" ref={markIfLoaded} onLoad={markLoaded} />}
         </span>
         {stroke && (
           <span
@@ -77,5 +87,31 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
         />
       )}
     </article>
+  );
+}
+
+/** Card outline shown while the products are still loading. */
+export function ShopCardSkeleton({ slot }: { slot: CardSlot }) {
+  const { card, inner, photo } = slot;
+
+  return (
+    <div
+      className="shop-card shop-card--skeleton"
+      style={{ ...box(card[0], card[1], card[2], card[3], card[4]), borderRadius: u(card[5]), background: card[6] }}
+      aria-hidden="true"
+    >
+      {inner && (
+        <span
+          className="shop-card__inner"
+          style={{ ...box(inner[0], inner[1], inner[2], inner[3], inner[4]), borderRadius: u(inner[5]), background: inner[6] }}
+        />
+      )}
+      <span
+        className="shop-card__photo"
+        style={{ ...box(photo[0], photo[1], photo[2], photo[3], photo[4]), borderRadius: u(photo[5]) }}
+      />
+      <span className="shop-card__bar" style={box(card[3] * 0.3, card[4] - 62, 0, card[3] * 0.4, 18)} />
+      <span className="shop-card__bar" style={box(card[3] * 0.42, card[4] - 36, 0, card[3] * 0.16, 16)} />
+    </div>
   );
 }
