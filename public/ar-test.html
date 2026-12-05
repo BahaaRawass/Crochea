@@ -6,12 +6,7 @@
   <title>Crochea · AR test</title>
   <!-- Temporary page to try AR on a phone before the real AR page is built. -->
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.2/examples/jsm/"
-      }
-    }
+    { "imports": { "three": "./ar-test-lib/three.module.min.js" } }
   </script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <style>
@@ -66,6 +61,19 @@
     const message = document.getElementById("ar-message");
     const checks = document.getElementById("checks");
     window.say = (text) => (message.textContent = text);
+    window.addEventListener("error", (e) => say("Page error: " + e.message));
+    window.addEventListener("unhandledrejection", (e) => say("Page error: " + (e.reason?.message || e.reason)));
+    document.getElementById("in-chrome").addEventListener("click", () => {
+      say("Button tapped… starting AR");
+      if (!window.startAR) {
+        say(window.arLoadError ? "The AR code could not load: " + window.arLoadError : "The AR code is still loading. Wait 5 seconds and tap again.");
+        return;
+      }
+      window.startAR().catch((error) => {
+        document.getElementById("ar-overlay").classList.remove("on");
+        say("AR could not start: " + (error?.message || error));
+      });
+    });
     const row = (label, value) => {
       const li = document.createElement("li");
       li.textContent = (value === true ? "✅ " : value === false ? "❌ " : "ℹ️ ") + label + (typeof value === "string" ? ": " + value : "");
@@ -92,23 +100,34 @@
       let xr = false;
       try { xr = !!navigator.xr && (await navigator.xr.isSessionSupported("immersive-ar")); } catch {}
       row("AR inside Chrome (needs Google Play Services for AR)", xr);
+      const deadline = Date.now() + 15000;
+      while (!window.startAR && !window.arLoadError && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
+      row("AR code loaded", !!window.startAR);
+      if (window.arLoadError) row("Error", window.arLoadError);
     })();
   </script>
 
   <!-- AR in Chrome with WebXR: find the table, tap to place the bag at its real size. -->
   <script type="module">
-    import * as THREE from "three";
-    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    // three.js (3D engine) is kept next to this page, so no outside site is needed.
+    let THREE, GLTFLoader, DRACOLoader;
+    try {
+      [THREE, { GLTFLoader }, { DRACOLoader }] = await Promise.all([
+        import("three"),
+        import("./ar-test-lib/examples/jsm/loaders/GLTFLoader.js"),
+        import("./ar-test-lib/examples/jsm/loaders/DRACOLoader.js"),
+      ]);
+    } catch (error) {
+      window.arLoadError = error?.message || String(error);
+    }
 
-    const button = document.getElementById("in-chrome");
     const overlay = document.getElementById("ar-overlay");
     const hint = document.getElementById("ar-hint");
     let bagModel = null;
 
     async function loadBag() {
       if (bagModel) return bagModel;
-      const draco = new DRACOLoader().setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+      const draco = new DRACOLoader().setDecoderPath(new URL("ar-test-lib/draco/", location.href).href);
       const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync(document.getElementById("bag").src);
       bagModel = gltf.scene;
       return bagModel;
@@ -140,11 +159,25 @@
       say("Loading the bag…");
       const model = await loadBag();
 
-      const session = await navigator.xr.requestSession("immersive-ar", {
-        requiredFeatures: ["hit-test"],
-        optionalFeatures: ["dom-overlay"],
-        domOverlay: { root: overlay },
-      });
+      // Ask for the best AR setup first, then simpler ones if the phone refuses.
+      const setups = [
+        { name: "table detection + buttons", options: { requiredFeatures: ["hit-test"], optionalFeatures: ["dom-overlay"], domOverlay: { root: overlay } } },
+        { name: "table detection", options: { requiredFeatures: ["hit-test"] } },
+        { name: "basic AR + buttons", options: { optionalFeatures: ["hit-test", "dom-overlay"], domOverlay: { root: overlay } } },
+        { name: "basic AR", options: {} },
+      ];
+      let session = null;
+      const refused = [];
+      for (const setup of setups) {
+        try {
+          session = await navigator.xr.requestSession("immersive-ar", setup.options);
+          window.arSetup = setup.name;
+          break;
+        } catch (error) {
+          refused.push(setup.name + " → " + (error?.message || error));
+        }
+      }
+      if (!session) throw new Error("every AR setup was refused. " + refused.join(" | "));
       overlay.classList.add("on");
       hint.textContent = "Move your phone slowly over a table…";
 
@@ -178,12 +211,23 @@
       placed.visible = false;
       scene.add(placed);
 
-      const viewerSpace = await session.requestReferenceSpace("viewer");
-      const hitSource = await session.requestHitTestSource({ space: viewerSpace });
+      let hitSource = null;
+      try {
+        const viewerSpace = await session.requestReferenceSpace("viewer");
+        hitSource = await session.requestHitTestSource({ space: viewerSpace });
+      } catch {
+        hitSource = null;
+      }
+      if (!hitSource) {
+        // No table detection: put the bag about 1 m in front, a little below eye level.
+        placed.position.set(0, -0.6, -1);
+        placed.visible = true;
+        hint.textContent = "Table detection isn't available on this phone — the bag is 1 m in front of you";
+      }
 
       // A tap on the screen places (or moves) the bag where the ring is.
       session.addEventListener("select", () => {
-        if (!reticle.visible) return;
+        if (!hitSource || !reticle.visible) return;
         placed.position.setFromMatrixPosition(reticle.matrix);
         placed.visible = true;
         hint.textContent = "Tap again to move it · ↻ to turn it";
@@ -203,7 +247,7 @@
       });
 
       renderer.setAnimationLoop((time, frame) => {
-        if (frame) {
+        if (frame && hitSource) {
           const hits = frame.getHitTestResults(hitSource);
           const pose = hits.length ? hits[0].getPose(renderer.xr.getReferenceSpace()) : null;
           reticle.visible = !!pose;
@@ -216,15 +260,10 @@
         }
         renderer.render(scene, camera);
       });
-      say("AR is running ✓");
+      say("AR is running ✓ (" + window.arSetup + ")" + (refused.length ? " · refused: " + refused.join(" | ") : ""));
     }
 
-    button.addEventListener("click", () => {
-      startAR().catch((error) => {
-        overlay.classList.remove("on");
-        say("AR could not start: " + (error?.message || error));
-      });
-    });
+    if (THREE) window.startAR = startAR;
   </script>
 </body>
 </html>
