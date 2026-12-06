@@ -1,0 +1,240 @@
+/*
+ * Motion for the whole site: soft, bouncy and pink, to match Crochea's girly
+ * vibe. Uses the CSS `translate` / `scale` properties so it never fights the
+ * `transform: rotate()` that places tilted cards on the design canvas.
+ * Everything is switched off for visitors who ask for reduced motion.
+ */
+
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glow: rgb(255 143 166 / 38%);
+}
+
+/* A new page floats in -------------------------------------------------- */
+
+.page-enter {
+  animation: page-in 520ms var(--soft) backwards;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+/* Cards and panels float up as they scroll into view --------------------- */
+
+.reveal {
+  transition:
+    opacity 600ms var(--soft),
+    translate 700ms var(--spring),
+    scale 450ms var(--spring),
+    box-shadow 300ms ease-out;
+}
+
+.reveal:not(.is-revealed) {
+  opacity: 0;
+  translate: 0 calc(34 * var(--u, 1px));
+}
+
+/* Product cards: lift, bounce, glow, and the photo zooms in ------------- */
+
+.shop-card,
+.home-new-card,
+.home-category,
+.library-card {
+  transition:
+    opacity 600ms var(--soft),
+    translate 450ms var(--spring),
+    scale 450ms var(--spring),
+    box-shadow 300ms ease-out;
+}
+
+.shop-card__photo img,
+.library-card__photo img,
+.home-category__photo,
+.home-new-card__photo {
+  transition:
+    opacity 250ms ease-out,
+    scale 700ms var(--soft);
+}
+
+@media (hover: hover) {
+  .shop-card:hover,
+  .home-new-card:hover,
+  .home-category:hover,
+  .library-card:hover {
+    z-index: 2;
+    translate: 0 calc(-10 * var(--u, 1px));
+    scale: 1.035;
+    box-shadow: 0 calc(18 * var(--u, 1px)) calc(38 * var(--u, 1px)) var(--glow);
+  }
+
+  .shop-card:hover .shop-card__photo img,
+  .library-card:hover .library-card__photo img {
+    scale: 1.09;
+  }
+
+  .home-category:hover .home-category__photo,
+  .home-new-card:hover .home-new-card__photo {
+    scale: 1.03;
+  }
+
+  /* Pills and outline buttons hop up a little. */
+  .shop-filters__pill,
+  .library-pill,
+  .library-more,
+  .ar-outline-button,
+  .ar-viewer__controls button,
+  .product-ar,
+  .product-chip {
+    transition:
+      background 150ms ease-out,
+      translate 350ms var(--spring),
+      scale 150ms ease-out;
+  }
+
+  .shop-filters__pill:hover,
+  .library-pill:hover,
+  .library-more:hover:not(:disabled),
+  .ar-outline-button:hover:not(:disabled),
+  .ar-viewer__controls button:hover:not(:disabled),
+  .product-ar:hover,
+  a.product-chip:hover {
+    translate: 0 -3px;
+  }
+}
+
+/* Hearts pop when saved ----------------------------------------------------- */
+
+.home-heart,
+.product-wish {
+  transition: scale 300ms var(--spring);
+}
+
+@media (hover: hover) {
+  .home-heart:hover,
+  .product-wish:hover {
+    scale: 1.15;
+  }
+}
+
+.home-heart[aria-pressed="true"] svg,
+.product-wish[aria-pressed="true"] svg {
+  animation: heart-pop 520ms var(--spring);
+}
+
+@keyframes heart-pop {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.45;
+    rotate: -10deg;
+  }
+  65% {
+    scale: 0.92;
+    rotate: 6deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+/* Buttons squish when pressed ------------------------------------------------ */
+
+main button:not(:disabled):active,
+main a[class*="button"]:active,
+main .product-ar:active,
+main .library-pill:active,
+main .shop-filters__pill:active {
+  scale: 0.95;
+}
+
+/* A shine sweeps across the main pink buttons ---------------------------- */
+
+.product-add,
+.ar-main-button,
+.library-button--solid,
+.ar-tips__button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.product-add::after,
+.ar-main-button::after,
+.library-button--solid::after,
+.ar-tips__button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 45%) 50%, transparent 70%);
+  translate: -120% 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .product-add:hover:not(:disabled)::after,
+  .ar-main-button:hover:not(:disabled)::after,
+  .library-button--solid:hover::after,
+  .ar-tips__button:hover:not(:disabled)::after {
+    translate: 120% 0;
+    transition: translate 750ms var(--soft);
+  }
+}
+
+/* Less motion ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .home-heart[aria-pressed="true"] svg,
+  .product-wish[aria-pressed="true"] svg {
+    animation: none;
+  }
+
+  .reveal,
+  .shop-card,
+  .home-new-card,
+  .home-category,
+  .library-card,
+  .shop-card__photo img,
+  .library-card__photo img,
+  .home-category__photo,
+  .home-new-card__photo {
+    transition: opacity 200ms ease-out;
+  }
+
+  .shop-card:hover,
+  .home-new-card:hover,
+  .home-category:hover,
+  .library-card:hover,
+  .shop-card:hover .shop-card__photo img,
+  .library-card:hover .library-card__photo img,
+  .home-category:hover .home-category__photo,
+  .home-new-card:hover .home-new-card__photo,
+  .home-heart:hover,
+  .product-wish:hover {
+    translate: none;
+    scale: none;
+  }
+
+  main button:not(:disabled):active,
+  main a[class*="button"]:active,
+  main .product-ar:active,
+  main .library-pill:active,
+  main .shop-filters__pill:active {
+    scale: none;
+  }
+
+  .product-add::after,
+  .ar-main-button::after,
+  .library-button--solid::after,
+  .ar-tips__button::after {
+    display: none;
+  }
+}

@@ -123,6 +123,7 @@ export type Database = {
       }
       LibraryDesigns: {
         Row: {
+          colors: Json
           colors: NonNullable<Json>
           created_at: string
           creator_name: string
@@ -140,6 +141,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          colors?: Json
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: number
           colors?: NonNullable<Json>
           created_at?: string
           creator_name?: string
@@ -156,6 +162,11 @@ export type Database = {
           yarn?: string | null
         }
         Update: {
+          colors?: Json
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: number
           colors?: NonNullable<Json>
           created_at?: string
           creator_name?: string
@@ -181,6 +192,23 @@ export type Database = {
           },
         ]
       }
+      Products: {
+        Row: {
+          care: string | null
+          colors: Json
+          customizable: boolean
+          customization: string | null
+          dimensions: string | null
+          hook_size: string | null
+          in_stock: boolean
+          making_time: string | null
+          model_ios_url: string | null
+          model_url: string | null
+          stitches: string[]
+          weight_grams: number | null
+          yarn: string | null
+          yarn_weight: string | null
+          category_id: number | null
       messages: {
         Row: {
           attempt_id: string | null
@@ -263,6 +291,20 @@ export type Database = {
         ComputedFields: never
         Insert: {
           care?: string | null
+          colors?: Json
+          customizable?: boolean
+          customization?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
+          in_stock?: boolean
+          making_time?: string | null
+          model_ios_url?: string | null
+          model_url?: string | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
+          category_id?: number | null
           category_id?: number | null
           colors?: NonNullable<Json>
           created_at?: string
@@ -277,6 +319,23 @@ export type Database = {
           making_time?: string | null
           name: string
           price?: number | null
+        }
+        Update: {
+          care?: string | null
+          colors?: Json
+          customizable?: boolean
+          customization?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
+          in_stock?: boolean
+          making_time?: string | null
+          model_ios_url?: string | null
+          model_url?: string | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
+          category_id?: number | null
           stitches?: string[]
           weight_grams?: number | null
           yarn?: string | null

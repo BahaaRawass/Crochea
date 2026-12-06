@@ -1,0 +1,816 @@
+/*
+ * AR page — the "AR View" frame of the Crochea Figma file, on the Shop canvas
+ * (Shop.css): lengths are design pixels × --u. Phones get a stacked version
+ * (bottom of this file), since that is where AR is used.
+ */
+
+.ar-page {
+  --pink-deep: #d9607a;
+  --ink: #1f1f1f;
+  --grey: #666;
+  --blush: #fff0f3;
+  --card-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgb(217 97 122 / 12%);
+}
+
+/* Heading -------------------------------------------------------------- */
+
+.ar-heading__kicker,
+.ar-heading__title,
+.ar-heading__subtitle {
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ar-heading__kicker {
+  font-family: "Montserrat", "Inter", sans-serif;
+  font-size: calc(60 * var(--u));
+  font-weight: 500;
+  line-height: 0.846;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: black;
+}
+
+.ar-heading__title {
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(165 * var(--u));
+  font-weight: 400;
+  line-height: calc(170 * var(--u));
+  letter-spacing: 0.01em;
+  color: var(--pink);
+}
+
+.ar-heading__subtitle {
+  font-size: calc(22 * var(--u));
+  color: #5a5a5a;
+}
+
+.ar-breadcrumb {
+  display: flex;
+  gap: calc(14 * var(--u));
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+  color: var(--pink-deep);
+  white-space: nowrap;
+}
+
+.ar-breadcrumb * {
+  position: static;
+}
+
+.ar-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ar-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* 3D viewer ------------------------------------------------------------ */
+
+.ar-card {
+  overflow: hidden;
+  background: white;
+  box-shadow: var(--card-shadow);
+}
+
+.ar-viewer {
+  inset: 0;
+}
+
+.ar-viewer:fullscreen {
+  background: white;
+}
+
+.ar-viewer__model {
+  position: absolute;
+  inset: calc(70 * var(--u)) calc(30 * var(--u)) calc(90 * var(--u));
+  width: auto;
+  height: auto;
+  --poster-color: transparent;
+  --progress-bar-height: 0;
+}
+
+.ar-viewer:fullscreen .ar-viewer__model {
+  inset: 60px 20px 90px;
+}
+
+.ar-viewer__hint {
+  top: calc(28 * var(--u));
+  left: calc(28 * var(--u));
+  padding: calc(8 * var(--u)) calc(18 * var(--u));
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ar-viewer__loading {
+  left: 25%;
+  right: 25%;
+  bottom: calc(150 * var(--u));
+  height: calc(8 * var(--u));
+  overflow: hidden;
+  border-radius: calc(8 * var(--u));
+  background: var(--blush);
+}
+
+.ar-viewer__loading span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--pink);
+  transition: width 200ms ease-out;
+}
+
+.ar-viewer__error {
+  inset: auto calc(60 * var(--u)) calc(150 * var(--u));
+  margin: 0;
+  text-align: center;
+  font-size: calc(20 * var(--u));
+  color: var(--pink-deep);
+}
+
+.ar-viewer__controls {
+  left: 50%;
+  bottom: calc(38 * var(--u));
+  display: flex;
+  gap: calc(12 * var(--u));
+  translate: -50% 0;
+}
+
+.ar-viewer__controls button,
+.ar-outline-button {
+  position: static;
+  box-sizing: border-box;
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ar-viewer__controls button {
+  padding: calc(10 * var(--u)) calc(20 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+
+.ar-viewer__controls button:hover:not(:disabled),
+.ar-outline-button:hover:not(:disabled) {
+  background: #fff3f6;
+}
+
+.ar-viewer__controls button:disabled,
+.ar-outline-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ar-viewer:fullscreen .ar-viewer__controls button,
+.ar-viewer:fullscreen .ar-viewer__hint {
+  font-size: 16px;
+}
+
+.ar-viewer__shimmer {
+  inset: calc(70 * var(--u)) calc(120 * var(--u)) calc(130 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: linear-gradient(90deg, #f6e4e9 25%, #fdf2f5 50%, #f6e4e9 75%) 0 0 / 200% 100%;
+  animation: shop-shimmer 1.4s linear infinite;
+}
+
+.ar-missing {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(18 * var(--u));
+  text-align: center;
+}
+
+.ar-missing * {
+  position: static;
+  margin: 0;
+}
+
+.ar-missing h2 {
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(52 * var(--u));
+  font-weight: 400;
+  color: var(--pink);
+}
+
+.ar-missing p {
+  font-size: calc(22 * var(--u));
+  color: #555;
+}
+
+.ar-missing a {
+  padding: calc(14 * var(--u)) calc(36 * var(--u));
+  border-radius: calc(44.4 * var(--u));
+  background: var(--pink);
+  color: white;
+  font-size: calc(22 * var(--u));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Product, real size, buttons ------------------------------------------- */
+
+.ar-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+  color: var(--ink);
+}
+
+.ar-side * {
+  position: static;
+  margin: 0;
+}
+
+.ar-side__category {
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pink-deep);
+}
+
+.ar-side__name {
+  font-size: calc(48 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.ar-side__price {
+  font-size: calc(32 * var(--u));
+  font-weight: 600;
+  color: var(--pink);
+}
+
+.ar-size,
+.ar-qr {
+  box-sizing: border-box;
+  border-radius: calc(30 * var(--u));
+  background: white;
+  box-shadow: var(--card-shadow);
+}
+
+.ar-size {
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  padding: calc(22 * var(--u)) calc(24 * var(--u));
+}
+
+.ar-size__label {
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pink-deep);
+}
+
+.ar-size__stats {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ar-size__stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: calc(2 * var(--u));
+}
+
+.ar-size__stats dd {
+  font-size: calc(30 * var(--u));
+  font-weight: 600;
+}
+
+.ar-size__stats dt {
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  color: var(--grey);
+}
+
+.ar-size__note {
+  font-size: calc(16 * var(--u));
+  color: var(--grey);
+}
+
+.ar-main-button {
+  height: calc(72 * var(--u));
+  border: 0;
+  border-radius: calc(44.4 * var(--u));
+  background: var(--pink);
+  color: white;
+  font: inherit;
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  box-shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgb(255 143 166 / 35%);
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+.ar-main-button:hover:not(:disabled) {
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+.ar-main-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.ar-message {
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--pink-deep);
+}
+
+.ar-alt-link {
+  align-self: center;
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  color: var(--pink-deep);
+}
+
+.ar-side__actions {
+  display: flex;
+  gap: calc(14 * var(--u));
+}
+
+.ar-outline-button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: calc(56 * var(--u));
+  font-size: calc(18 * var(--u));
+  text-decoration: none;
+}
+
+.ar-qr {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  padding: calc(20 * var(--u));
+}
+
+.ar-qr__code {
+  flex: none;
+  width: calc(118 * var(--u));
+  height: calc(118 * var(--u));
+  overflow: hidden;
+  border-radius: calc(12 * var(--u));
+  background: var(--blush);
+}
+
+.ar-qr__code img {
+  width: 100%;
+  height: 100%;
+}
+
+.ar-qr__title {
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+}
+
+.ar-qr__text {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(16 * var(--u));
+  line-height: 1.4;
+  color: var(--grey);
+}
+
+/* How it works --------------------------------------------------------- */
+
+.ar-how__title {
+  margin: 0;
+  text-align: center;
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(56 * var(--u));
+  font-weight: 400;
+  color: var(--pink);
+}
+
+.ar-step {
+  position: absolute;
+  box-sizing: border-box;
+  padding: calc(26 * var(--u)) calc(28 * var(--u));
+  background: white;
+  box-shadow: var(--card-shadow);
+}
+
+.ar-step * {
+  position: static;
+  margin: 0;
+}
+
+.ar-step__number {
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: 50%;
+  background: var(--pink);
+  color: white;
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+}
+
+.ar-step h3 {
+  margin-top: calc(12 * var(--u));
+  font-size: calc(24 * var(--u));
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ar-step p {
+  margin-top: calc(12 * var(--u));
+  font-size: calc(18 * var(--u));
+  line-height: 1.4;
+  color: var(--grey);
+}
+
+.ar-how__devices {
+  margin: 0;
+  text-align: center;
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+  color: var(--pink-deep);
+}
+
+/* Tips panel ------------------------------------------------------------ */
+
+.ar-tips {
+  position: absolute;
+  background: var(--pink);
+  color: white;
+}
+
+.ar-tips__title {
+  position: absolute;
+  margin: 0;
+  font-family: "Agbalumo", "Inter", cursive;
+  font-size: calc(54 * var(--u));
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ar-tips__list {
+  position: absolute !important;
+  display: flex;
+  flex-direction: column;
+  gap: calc(18 * var(--u));
+}
+
+.ar-tips__list li {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  font-size: calc(21 * var(--u));
+  white-space: nowrap;
+}
+
+.ar-tips__list li::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  background: white;
+  color: var(--pink);
+  font-size: calc(18 * var(--u));
+  font-weight: 700;
+}
+
+.ar-tips__list span {
+  position: static;
+}
+
+.ar-tips__list strong {
+  font-weight: 600;
+}
+
+.ar-tips__button {
+  padding: calc(16 * var(--u)) calc(30 * var(--u));
+  border: 0;
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font: inherit;
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 150ms ease-out;
+}
+
+.ar-tips__button:hover:not(:disabled) {
+  transform: translateY(calc(-2 * var(--u)));
+}
+
+.ar-tips__art {
+  box-sizing: border-box;
+  border: calc(6 * var(--u)) solid white;
+  object-fit: cover;
+}
+
+/* AR in Chrome: shown over the camera ------------------------------------ */
+
+.ar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  font-family: "Inter", Arial, sans-serif;
+  pointer-events: none;
+}
+
+.ar-overlay--on {
+  display: block;
+}
+
+.ar-overlay__hint {
+  position: absolute;
+  top: 24px;
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 90%);
+  color: #d9607a;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ar-overlay__buttons {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 32px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.ar-overlay__buttons button {
+  padding: 12px 22px;
+  border: 2px solid #ff8fa6;
+  border-radius: 40px;
+  background: white;
+  color: #ff8fa6;
+  font: 700 16px "Inter", Arial, sans-serif;
+}
+
+.ar-overlay__buttons .ar-overlay__close {
+  background: #ff8fa6;
+  color: white;
+}
+
+.ar-xr-canvas {
+  position: fixed;
+  inset: 0;
+}
+
+/* Phones: one column ---------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .ar-page__canvas {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: auto !important;
+    margin-top: 0;
+    padding: 28px 16px 40px;
+    background: #fec8d5;
+  }
+
+  .ar-page__shapes {
+    display: none;
+  }
+
+  .ar-page__canvas > *,
+  .ar-page__canvas .ar-heading > *,
+  .ar-page__canvas .ar-how > *,
+  .ar-page__canvas .ar-steps > li,
+  .ar-page__canvas .ar-tips > * {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .ar-heading__kicker {
+    font-size: 26px;
+  }
+
+  .ar-heading__title {
+    font-size: 64px;
+    line-height: 1.1;
+    white-space: normal;
+  }
+
+  .ar-heading__subtitle {
+    margin-top: 6px;
+    font-size: 16px;
+    white-space: normal;
+  }
+
+  .ar-breadcrumb {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .ar-card--viewer {
+    height: 420px !important;
+    border-radius: 28px !important;
+  }
+
+  .ar-viewer__model {
+    inset: 54px 8px 70px;
+  }
+
+  .ar-viewer__hint {
+    top: 14px;
+    left: 14px;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-width: 2px;
+  }
+
+  .ar-viewer__controls {
+    bottom: 16px;
+    gap: 8px;
+  }
+
+  .ar-viewer__controls button {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-width: 2px;
+  }
+
+  .ar-viewer__loading {
+    bottom: 110px;
+    height: 6px;
+  }
+
+  .ar-side {
+    gap: 14px;
+  }
+
+  .ar-side__category {
+    font-size: 13px;
+  }
+
+  .ar-side__name {
+    font-size: 32px;
+  }
+
+  .ar-side__price {
+    font-size: 24px;
+  }
+
+  .ar-size {
+    gap: 10px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+
+  .ar-size__label,
+  .ar-size__stats dt,
+  .ar-size__note,
+  .ar-message,
+  .ar-alt-link,
+  .ar-qr__text {
+    font-size: 14px;
+  }
+
+  .ar-size__stats dd {
+    font-size: 24px;
+  }
+
+  .ar-main-button {
+    height: 60px;
+    font-size: 20px;
+  }
+
+  .ar-outline-button {
+    height: 48px;
+    font-size: 16px;
+    border-width: 2px;
+  }
+
+  .ar-side__actions {
+    gap: 10px;
+  }
+
+  /* The QR code is for laptops. */
+  .ar-qr {
+    display: none;
+  }
+
+  .ar-how__title {
+    margin-top: 16px;
+    font-size: 40px;
+  }
+
+  .ar-steps {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ar-step {
+    padding: 18px 20px;
+    border-radius: 22px !important;
+  }
+
+  .ar-step__number {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+  }
+
+  .ar-step h3 {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+
+  .ar-step p,
+  .ar-how__devices {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .ar-tips {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px 22px;
+    border-radius: 32px !important;
+  }
+
+  .ar-tips__title {
+    font-size: 32px;
+    white-space: normal;
+  }
+
+  .ar-tips__list {
+    position: static !important;
+    gap: 12px;
+  }
+
+  .ar-tips__list li {
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15px;
+    white-space: normal;
+  }
+
+  .ar-tips__list li::before {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+
+  .ar-tips__button {
+    align-self: flex-start;
+    padding: 14px 24px;
+    font-size: 17px;
+  }
+
+  .ar-tips__art {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-main-button,
+  .ar-tips__button,
+  .ar-viewer__loading span {
+    transition: none;
+  }
+
+  .ar-viewer__shimmer {
+    animation: none;
+  }
+}
