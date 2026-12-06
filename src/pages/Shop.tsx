@@ -1,14 +1,15 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCategories } from "../hooks/useCategories";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { shopViewKey, useShopData, type ShopCatalog } from "../hooks/useShopData";
 import { u } from "../components/home/layout";
-import { CardRow, AllArrivals, AllBackground, CategoryArrivals, CategoryBackground, SimilarItems } from "../components/shop/ShopSections";
+import { CardRow, AllArrivals, AllBackground } from "../components/shop/ShopSections";
 import ShopFilters from "../components/shop/ShopFilters";
 import ShopHero, { FeaturedArrow } from "../components/shop/ShopHero";
 import { SHOP_SLOTS } from "../components/shop/slots";
 import { ALL_FRAME_HEIGHT, CATEGORY_VIEWS, FOOTER_HEIGHT } from "../components/shop/views";
+import type { ShopShowcaseItem } from "../types/shop";
 import "../pages/Home.css";
 import "./Shop.css";
 
@@ -32,8 +33,10 @@ function preloadView(catalog: ShopCatalog | null, categoryId: number | null) {
   }
 }
 
-/** Gap kept between the sticky header and the filter row after switching views. */
+/** Gap kept between the sticky header and the filter row. */
 const FILTER_GAP = 24;
+
+const noItems: ShopShowcaseItem[] = [];
 
 export default function Shop() {
   const [searchParams] = useSearchParams();
@@ -41,59 +44,48 @@ export default function Shop() {
   const { Categories } = useCategories();
   const { ShopItems, Catalog, Loading, Error } = useShopData(categoryId);
   const filtersRef = useRef<HTMLElement>(null);
-  const shownCategory = useRef(categoryId);
 
   const category = Categories.find((item) => item.id === categoryId);
   useDocumentTitle(category?.name ? `Shop · ${category.name}` : "Shop");
 
-  // After switching filters, bring the filter row (and the products under it)
-  // into view instead of keeping the old scroll position.
-  useLayoutEffect(() => {
-    if (shownCategory.current === categoryId) return;
-    shownCategory.current = categoryId;
-
+  // Arriving from another page with a category already picked (e.g. a Home
+  // category tile): show the filter row and its products. Clicking a filter on
+  // this page changes only the products, so the page does not move.
+  const arrivedWith = useRef(categoryId);
+  useEffect(() => {
+    if (arrivedWith.current === null) return;
     const filters = filtersRef.current;
     if (!filters) return;
     const header = document.querySelector<HTMLElement>(".crochea-header");
     const headerHeight = header?.offsetHeight ?? 0;
     const top = filters.getBoundingClientRect().top + window.scrollY - headerHeight - FILTER_GAP;
     window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
-  }, [categoryId]);
+  }, []);
 
   const preview = useCallback((id: number | null) => preloadView(Catalog, id), [Catalog]);
 
-  const view = categoryId === null ? null : CATEGORY_VIEWS[categoryId];
-  const slots = SHOP_SLOTS[shopViewKey(categoryId)];
-  const frameHeight = view ? view.frameHeight : ALL_FRAME_HEIGHT;
+  // The page always keeps the "All" design (hero, featured bag, filters);
+  // a filter only swaps the products in the grid and the new arrivals.
+  const slots = SHOP_SLOTS.all;
+  const featured = Catalog?.all?.featured ?? noItems;
+  const viewKey = shopViewKey(categoryId);
 
   return (
     <div className="shop" aria-busy={Loading}>
       {/* The canvas starts at the top of the Figma frame, under the sticky header. */}
-      <div className="shop__canvas" style={{ height: u(frameHeight - FOOTER_HEIGHT) }}>
-        {view ? (
-          <div key={categoryId} className="shop__view">
-            <CategoryBackground view={view} />
-            <h1 className="shop__visually-hidden">{category?.name ?? "Shop"}</h1>
-            <ShopFilters ref={filtersRef} categories={Categories} activeId={categoryId} x={227} y={203} onPreview={preview} />
-            <section aria-label={`${category?.name ?? "Category"} products`}>
-              <CardRow slots={slots.grid} items={ShopItems.grid} loading={Loading} />
-            </section>
-            <SimilarItems slots={slots.similar} items={ShopItems.similar} loading={Loading} />
-            <CategoryArrivals view={view} slots={slots.arrivals} items={ShopItems.arrivals} loading={Loading} />
-          </div>
-        ) : (
-          <div key="all" className="shop__view">
-            <ShopHero />
-            <CardRow slots={slots.featured} items={ShopItems.featured} loading={Loading} />
-            <FeaturedArrow />
-            <AllBackground />
-            <ShopFilters ref={filtersRef} categories={Categories} activeId={null} x={223} y={1378} onPreview={preview} />
-            <section aria-label="All products">
-              <CardRow slots={slots.grid} items={ShopItems.grid} loading={Loading} />
-            </section>
-            <AllArrivals slots={slots.arrivals} items={ShopItems.arrivals} loading={Loading} />
-          </div>
-        )}
+      <div className="shop__canvas" style={{ height: u(ALL_FRAME_HEIGHT - FOOTER_HEIGHT) }}>
+        <div className="shop__view">
+          <ShopHero />
+          <CardRow slots={slots.featured} items={featured} loading={Loading} />
+          <FeaturedArrow />
+          <AllBackground />
+          <ShopFilters ref={filtersRef} categories={Categories} activeId={categoryId} x={223} y={1378} onPreview={preview} />
+          {/* Keyed by the filter so the new products float in. */}
+          <section key={`grid-${viewKey}`} aria-label={`${category?.name ?? "All"} products`} aria-live="polite">
+            <CardRow slots={slots.grid} items={ShopItems.grid} loading={Loading} />
+          </section>
+          <AllArrivals key={`arrivals-${viewKey}`} slots={slots.arrivals} items={ShopItems.arrivals} loading={Loading} />
+        </div>
       </div>
       {Error && (
         <p className="shop__error" role="alert">
