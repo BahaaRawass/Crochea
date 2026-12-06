@@ -2,15 +2,13 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import { useScrollReveal } from "../hooks/useScrollReveal";
+import { useShoppingBagState } from "../hooks/useShoppingBag";
 import "../styles/motion.css";
 
 export default function MainLayout() {
   const { pathname } = useLocation();
   useScrollReveal();
 
-import { useShoppingBagState } from "../hooks/useShoppingBag";
-
-export default function MainLayout() {
   const bag = useShoppingBagState();
   return (
     <>
@@ -19,9 +17,8 @@ export default function MainLayout() {
       <main className="min-h-screen flex flex-col">
         {/* A new page gently floats in (filters on the same page do not replay it). */}
         <div key={pathname} className="page-enter">
-          <Outlet />
+          <Outlet context={bag} />
         </div>
-        <Outlet context={bag} />
       </main>
 
       <Footer />
