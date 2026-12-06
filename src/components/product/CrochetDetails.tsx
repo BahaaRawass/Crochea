@@ -79,7 +79,7 @@ const TILT = [1.5, -1, 1, -1.5, 1];
 /** Pink "Crochet Details" panel: size, yarn, hook, stitches, colours, weight, time, care… */
 export default function CrochetDetails({ product }: { product: ProductDetails }) {
   return (
-    <section className="product-details" style={{ ...box(222, 1050, 0, 1284, 560), borderRadius: u(80) }} aria-labelledby="product-details-title">
+    <section className="product-details" style={{ ...box(222, 1050, 0, 1284, 603), borderRadius: u(80) }} aria-labelledby="product-details-title">
       <h2 id="product-details-title" className="product-details__title">
         Crochet Details
       </h2>

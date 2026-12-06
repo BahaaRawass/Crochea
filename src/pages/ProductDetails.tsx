@@ -19,9 +19,11 @@ import "./ProductDetails.css";
 
 /*
  * The "Product Details" Figma frame is the category frame with the filters and
- * product grid replaced by the product, and everything below pushed down 420px.
+ * product grid replaced by the product, and everything below pushed down 463px
+ * (420px in the design, plus 43px so the Crochet Details box has equal space
+ * above its title and below its last row of tiles).
  */
-const PUSHED_DOWN = 420;
+const PUSHED_DOWN = 463;
 const DEFAULT_CATEGORY = 1;
 
 function readProductId(value: string | undefined) {
