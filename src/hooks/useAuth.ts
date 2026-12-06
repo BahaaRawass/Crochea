@@ -87,7 +87,7 @@ export function useAuth() {
   async function SignOut() {
     resetStates();
 
-    const { error } = await supabaseClient.auth.signOut();
+    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
 
     if (error) {
       console.error("Error signing out:\n", error);

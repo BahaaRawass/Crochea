@@ -11,6 +11,7 @@ import About from "./pages/About";
 import BuildCrochet from "./pages/BuildCrochet";
 import AIPage from "./pages/AIPage";
 import Library from "./pages/Library";
+import AuthPage from "./pages/Auth";
 
 const router = createBrowserRouter([
   {
@@ -67,7 +68,13 @@ const router = createBrowserRouter([
       {
         path: "/library",
         element: <Library />,
-      },
+      },{
+        path: "/login",
+        element: <AuthPage mode="login" />,
+      },{
+        path: "/signup",
+        element: <AuthPage mode="signup" />,
+      }
     ],
   },
 ]);

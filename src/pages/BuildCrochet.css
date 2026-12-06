@@ -1,0 +1,458 @@
+/*
+ * Build Your Own Crochet page — colours and shapes.
+ * Positions are set in BuildCrochet.tsx. Styled like the Customization page.
+ */
+
+.build__light,
+.build__stripe {
+  background: var(--pink-light);
+}
+
+.build__pink {
+  background: var(--pink);
+}
+
+.build__pink-text {
+  color: var(--pink);
+}
+
+.build__white-text {
+  color: white;
+}
+
+/* "BUILD YOUR OWN / Crochet" title */
+.build__heading {
+  font-weight: 400;
+}
+
+.build__kicker,
+.build__big-title {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.build__kicker {
+  font-family: "Montserrat", "Inter", sans-serif;
+  font-weight: 500;
+  font-size: calc(60 * var(--u));
+  line-height: 0.846;
+  letter-spacing: calc(6.6 * var(--u));
+  text-transform: uppercase;
+}
+
+.build__big-title {
+  font-family: "Agbalumo", cursive;
+  font-size: calc(165 * var(--u));
+  line-height: calc(170 * var(--u));
+  letter-spacing: calc(1.65 * var(--u));
+  color: var(--pink);
+}
+
+/* Rounded cards */
+.build__card {
+  border-radius: calc(120 * var(--u));
+}
+
+.build__card--pink {
+  background: var(--pink);
+}
+
+.build__card--white {
+  background: white;
+}
+
+.build__card-inner {
+  border-radius: calc(105.5 * var(--u));
+}
+
+.build__card-inner--white {
+  background: white;
+}
+
+.build__card-inner--light {
+  background: var(--pink-light);
+}
+
+.build__section-title,
+.build__option-title {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.build__hint {
+  position: static;
+  font-weight: 400;
+  color: rgb(0 0 0 / 55%);
+}
+
+/* Step 1: piece cards (like the Wishlist cards) */
+.build-piece {
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.build-piece:hover,
+.build-piece[aria-pressed="true"] {
+  transform: translateY(calc(-8 * var(--u)));
+}
+
+.build-piece__back {
+  background: var(--pink);
+  border-radius: calc(26 * var(--u));
+}
+
+.build-piece[aria-pressed="true"] .build-piece__back {
+  box-shadow:
+    0 0 0 calc(4 * var(--u)) white,
+    0 0 0 calc(8 * var(--u)) var(--pink);
+}
+
+.build-piece__frame {
+  background: white;
+  border: calc(1.7 * var(--u)) solid var(--pink);
+  border-radius: calc(24 * var(--u));
+}
+
+.build-piece img {
+  object-fit: contain;
+}
+
+.build-piece .build-piece__photo--frame {
+  object-fit: cover;
+  border-radius: calc(24 * var(--u));
+}
+
+.build-piece__name,
+.build-piece__price {
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.build-piece__name {
+  color: white;
+}
+
+.build-piece__check {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pink);
+  color: white;
+  font-weight: 700;
+}
+
+/* Step 2: options (same as the Customization page) */
+.build fieldset {
+  inset: 0 auto auto 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.build__swatch {
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.build__swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 calc(2.5 * var(--u)) white,
+    0 0 0 calc(5 * var(--u)) var(--pink);
+}
+
+.build__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+}
+
+.build__option[aria-pressed="true"] {
+  background: var(--pink);
+  color: white;
+}
+
+.build__input {
+  padding: 0 calc(16 * var(--u));
+  border: calc(1.875 * var(--u)) solid var(--pink);
+  border-radius: calc(50.6 * var(--u));
+  background: white;
+  outline-color: var(--pink);
+}
+
+.build__input::placeholder {
+  color: rgb(0 0 0 / 45%);
+}
+
+.visually-hidden {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pink preview / price panels */
+.build__preview {
+  background: var(--pink);
+  border-radius: calc(54.6 * var(--u));
+}
+
+/* Preview photo + colour layer */
+.build-photo {
+  isolation: isolate; /* the colour blends with the photo only, not the page */
+}
+
+.build-photo--frame {
+  overflow: hidden;
+  border-radius: calc(30 * var(--u));
+}
+
+.build-photo img,
+.build-photo__tint {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.build-photo img {
+  object-fit: contain;
+  transition: filter 0.2s;
+}
+
+.build-photo--frame img {
+  object-fit: cover;
+}
+
+.build-photo__tint {
+  mix-blend-mode: color;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.build__preview-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  padding: 0 calc(30 * var(--u));
+  color: white;
+  font-weight: 600;
+  text-align: center;
+}
+
+.build__preview-dot {
+  position: static;
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  border: calc(2 * var(--u)) solid white;
+  border-radius: 50%;
+}
+
+/* Step 3: summary */
+.build__summary {
+  position: absolute;
+  display: grid;
+  row-gap: calc(10 * var(--u));
+}
+
+.build__summary div {
+  display: grid;
+  grid-template-columns: calc(130 * var(--u)) 1fr;
+}
+
+.build__summary dt {
+  font-weight: 700;
+}
+
+.build__summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.build__small-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: calc(1.32 * var(--u)) solid var(--pink);
+  border-radius: 999px;
+  background: white;
+  color: var(--pink);
+  cursor: pointer;
+}
+
+.build__price-label,
+.build__price,
+.build__price-note {
+  text-align: center;
+  color: white;
+}
+
+.build__price-label {
+  font-weight: 600;
+}
+
+.build__price {
+  font-family: "Agbalumo", cursive;
+  line-height: 1.2;
+}
+
+.build__white-pill {
+  background: white;
+  color: var(--pink);
+  font-weight: 600;
+}
+
+.build__outline-pill {
+  border: calc(2 * var(--u)) solid white;
+  font-weight: 600;
+}
+
+/* Step indicator (1 — 2 — 3) */
+.build__steps li {
+  list-style: none;
+}
+
+.build__step {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: 999px;
+  background: white;
+  color: var(--pink);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.build__step[aria-current="step"] {
+  background: var(--pink);
+  color: white;
+}
+
+.build__step:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.build__step-number {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  border-radius: 50%;
+  background: var(--pink);
+  color: white;
+  font-weight: 700;
+}
+
+.build__step[aria-current="step"] .build__step-number {
+  background: white;
+  color: var(--pink);
+}
+
+/* Pink outline "Back" button */
+.build__outline-pink {
+  border: calc(2 * var(--u)) solid var(--pink);
+  background: white;
+  color: var(--pink);
+  font-weight: 600;
+}
+
+/* Elements drawn on the preview */
+.build-deco {
+  pointer-events: none;
+  /* A tight, soft shadow so the patch looks sewn on, not floating */
+  filter: drop-shadow(0 calc(1 * var(--u)) calc(1.5 * var(--u)) rgb(60 20 30 / 35%));
+  animation: build-pop 0.25s ease-out;
+}
+
+/* Holds the yarn texture; draws nothing itself. */
+.build-deco__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.build-deco svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes build-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* Colour wheel (any colour) */
+.build__wheel {
+  border-radius: 50%;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+  cursor: pointer;
+}
+
+.build__wheel[data-active="true"] {
+  box-shadow:
+    0 0 0 calc(2.5 * var(--u)) white,
+    0 0 0 calc(5 * var(--u)) var(--pink);
+}
+
+/* The real colour input is invisible but covers the wheel, so a click opens it. */
+.build__wheel-input {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.build__custom-color {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  white-space: nowrap;
+}
+
+.build__custom-dot {
+  position: static;
+  width: calc(18 * var(--u));
+  height: calc(18 * var(--u));
+  border: calc(2 * var(--u)) solid white;
+  border-radius: 50%;
+}
+
+/* Type-your-own size */
+.build__size-input {
+  padding: 0 calc(12 * var(--u));
+  border: calc(1.5 * var(--u)) solid white;
+  border-radius: 999px;
+  background: white;
+  outline-color: var(--pink);
+}
+
+.build__size-input::placeholder {
+  color: rgb(0 0 0 / 45%);
+}
+
+.build__size-input--active {
+  border-color: var(--pink);
+}

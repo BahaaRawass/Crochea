@@ -8,6 +8,10 @@ export default function MainLayout() {
   const { pathname } = useLocation();
   useScrollReveal();
 
+import { useShoppingBagState } from "../hooks/useShoppingBag";
+
+export default function MainLayout() {
+  const bag = useShoppingBagState();
   return (
     <>
       <Header />
@@ -17,6 +21,7 @@ export default function MainLayout() {
         <div key={pathname} className="page-enter">
           <Outlet />
         </div>
+        <Outlet context={bag} />
       </main>
 
       <Footer />

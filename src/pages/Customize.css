@@ -1,0 +1,180 @@
+/* Customization page — colours and shapes. Positions are set in Customize.tsx. */
+
+.customize__canvas {
+  height: calc(2665 * var(--u)); /* Figma frame height 3018 minus the footer */
+}
+
+.customize__light {
+  background: var(--pink-light);
+}
+
+.customize__pink {
+  background: var(--pink);
+}
+
+.customize__pink-text {
+  color: var(--pink);
+}
+
+.customize__white-text {
+  color: white;
+}
+
+/* "DO YOUR / Customization" title */
+.customize__heading {
+  font-weight: 400;
+}
+
+.customize__do-your,
+.customize__big-title {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.customize__do-your {
+  font-family: "Montserrat", "Inter", sans-serif;
+  font-weight: 500;
+  font-size: calc(60 * var(--u));
+  line-height: 0.846;
+  letter-spacing: calc(6.6 * var(--u));
+  text-transform: uppercase;
+}
+
+.customize__big-title {
+  font-family: "Agbalumo", cursive;
+  font-size: calc(165 * var(--u));
+  line-height: calc(170 * var(--u));
+  letter-spacing: calc(1.65 * var(--u));
+  color: var(--pink);
+}
+
+/* Rounded cards (outer border + inner panel) */
+.customize__card {
+  border-radius: calc(120 * var(--u));
+}
+
+.customize__card--pink {
+  background: var(--pink);
+}
+
+.customize__card--white {
+  background: white;
+}
+
+.customize__card-inner {
+  border-radius: calc(105.5 * var(--u));
+}
+
+.customize__card-inner--white {
+  background: white;
+}
+
+.customize__card-inner--light {
+  background: var(--pink-light);
+}
+
+.customize__preview {
+  background: var(--pink);
+  border-radius: calc(54.6 * var(--u));
+}
+
+.customize__section-title,
+.customize__label,
+.customize__option-title {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Text boxes */
+.customize__textarea,
+.customize__input {
+  border: calc(1.875 * var(--u)) solid var(--pink);
+  border-radius: calc(50.6 * var(--u));
+  background: white;
+  outline-color: var(--pink);
+}
+
+.customize__textarea {
+  padding: calc(21 * var(--u)) calc(18 * var(--u));
+  resize: none;
+}
+
+.customize__input {
+  padding: 0 calc(16 * var(--u));
+}
+
+.customize__textarea::placeholder,
+.customize__input::placeholder {
+  color: rgb(0 0 0 / 45%);
+}
+
+/* "+ Add reference image" */
+.customize__reference {
+  cursor: pointer;
+}
+
+.customize__reference-row {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--u));
+  white-space: nowrap;
+}
+
+.customize__reference-plus {
+  line-height: 1;
+}
+
+.customize__reference:hover span {
+  color: var(--pink);
+}
+
+.customize__file {
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Fieldsets just group the options; they draw nothing themselves. */
+.customize fieldset {
+  inset: 0 auto auto 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Colour circles */
+.customize__swatch {
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.customize__swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 calc(2.5 * var(--u)) white,
+    0 0 0 calc(5 * var(--u)) var(--pink);
+}
+
+/* Size / yarn pills */
+.customize__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: white;
+  cursor: pointer;
+}
+
+.customize__option[aria-pressed="true"] {
+  background: var(--pink);
+  color: white;
+}
+
+.customize__steps li {
+  line-height: normal;
+}
+
+.customize__ar-photo {
+  border-radius: calc(54.6 * var(--u));
+}

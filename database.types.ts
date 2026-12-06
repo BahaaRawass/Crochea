@@ -30,6 +30,31 @@ export type Database = {
         }
         Relationships: []
       }
+      conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       FeaturedProducts: {
         Row: {
           id: number
@@ -99,6 +124,7 @@ export type Database = {
       LibraryDesigns: {
         Row: {
           colors: Json
+          colors: NonNullable<Json>
           created_at: string
           creator_name: string
           elements: string | null
@@ -120,6 +146,11 @@ export type Database = {
           creator_name?: string
           elements?: string | null
           id?: number
+          colors?: NonNullable<Json>
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: never
           image: string
           is_public?: boolean
           kind: string
@@ -136,6 +167,11 @@ export type Database = {
           creator_name?: string
           elements?: string | null
           id?: number
+          colors?: NonNullable<Json>
+          created_at?: string
+          creator_name?: string
+          elements?: string | null
+          id?: never
           image?: string
           is_public?: boolean
           kind?: string
@@ -173,12 +209,84 @@ export type Database = {
           yarn: string | null
           yarn_weight: string | null
           category_id: number | null
+      messages: {
+        Row: {
+          attempt_id: string | null
+          content: string
+          conversation_id: string
           created_at: string
+          id: number
+          image_description: string | null
+          image_number: number | null
+          image_path: string | null
+          lease_until: string | null
+          request_id: string
+          role: string
+          source_image_number: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id?: string | null
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: never
+          image_description?: string | null
+          image_number?: number | null
+          image_path?: string | null
+          lease_until?: string | null
+          request_id: string
+          role: string
+          source_image_number?: number | null
+          user_id: string
+        }
+        Update: {
+          attempt_id?: string | null
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: never
+          image_description?: string | null
+          image_number?: number | null
+          image_path?: string | null
+          lease_until?: string | null
+          request_id?: string
+          role?: string
+          source_image_number?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_user_id_fkey"
+            columns: ["conversation_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      Products: {
+        Row: {
+          care: string | null
+          category_id: number | null
+          colors: NonNullable<Json>
+          created_at: string
+          customizable: boolean
+          customization: string | null
           description: string | null
+          dimensions: string | null
+          hook_size: string | null
           id: number
           images: string[]
+          in_stock: boolean
+          making_time: string | null
           name: string
           price: number | null
+          stitches: string[]
+          weight_grams: number | null
+          yarn: string | null
+          yarn_weight: string | null
         }
         ComputedFields: never
         Insert: {
@@ -197,10 +305,18 @@ export type Database = {
           yarn?: string | null
           yarn_weight?: string | null
           category_id?: number | null
+          category_id?: number | null
+          colors?: NonNullable<Json>
           created_at?: string
+          customizable?: boolean
+          customization?: string | null
           description?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
           id?: number
           images: string[]
+          in_stock?: boolean
+          making_time?: string | null
           name: string
           price?: number | null
         }
@@ -220,12 +336,31 @@ export type Database = {
           yarn?: string | null
           yarn_weight?: string | null
           category_id?: number | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
+        }
+        Update: {
+          care?: string | null
+          category_id?: number | null
+          colors?: NonNullable<Json>
           created_at?: string
+          customizable?: boolean
+          customization?: string | null
           description?: string | null
+          dimensions?: string | null
+          hook_size?: string | null
           id?: number
           images?: string[]
+          in_stock?: boolean
+          making_time?: string | null
           name?: string
           price?: number | null
+          stitches?: string[]
+          weight_grams?: number | null
+          yarn?: string | null
+          yarn_weight?: string | null
         }
         Relationships: [
           {
@@ -338,7 +473,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      begin_chat_turn: {
+        Args: { p_conversation?: string; p_message: string; p_request: string }
+        Returns: Json
+      }
+      finish_chat_turn: {
+        Args: {
+          p_attempt: string
+          p_description?: string
+          p_path?: string
+          p_reply: string
+          p_request: string
+          p_source?: number
+          p_user: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

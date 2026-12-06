@@ -1,0 +1,76 @@
+/* About Us page — colours and shapes. Positions are set in About.tsx. */
+
+.about__canvas {
+  height: calc(2004 * var(--u)); /* Figma frame height 2357 minus the footer */
+}
+
+.about__hero-bg,
+.about__stripe {
+  background: var(--pink-light);
+}
+
+.about__white {
+  color: white;
+}
+
+.about__pink {
+  color: var(--pink);
+}
+
+.about__slogan,
+.about__subtitle {
+  color: white;
+  font-weight: 600;
+}
+
+.about__subtitle {
+  line-height: 1.075; /* 43px lines at 40px */
+}
+
+/* Grey cards behind the tilted photos and the doll */
+.about__photo-card {
+  background: #f7f7f7;
+  border-radius: calc(36 * var(--u));
+}
+
+.about__doll-card {
+  background: #f7f7f7;
+  border-radius: calc(32 * var(--u));
+}
+
+.about__photo {
+  object-fit: fill;
+}
+
+#our-story {
+  scroll-margin-top: calc(160 * var(--u)); /* stay clear of the sticky header */
+}
+
+.about__story-card {
+  background: var(--pink);
+  border-radius: calc(140 * var(--u));
+}
+
+.about__small-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: calc(1.32 * var(--u)) solid var(--pink);
+  border-radius: 999px;
+  background: white;
+  color: var(--pink);
+  white-space: nowrap;
+}
+
+.about__value-card {
+  background: var(--pink-light);
+  border-radius: calc(140 * var(--u));
+}
+
+.about__value-text {
+  text-align: center;
+}
+
+html:has(.about) {
+  scroll-behavior: smooth;
+}
