@@ -8,7 +8,6 @@ import Whislist from "./pages/Whislist";
 import Cart from "./pages/Cart";
 import ProductDetails from "./pages/ProductDetails";
 import About from "./pages/About";
-import ARPage from "./pages/ARPage";
 import BuildCrochet from "./pages/BuildCrochet";
 import AIPage from "./pages/AIPage";
 import Library from "./pages/Library";
@@ -51,8 +50,11 @@ const router = createBrowserRouter([
         element: <About />,
       },
       {
-        path: "/ar",
-        element: <ARPage />,
+        // Lazy: the AR page and its 3D viewer are only downloaded when someone opens it.
+        path: "/ar/:productID?",
+        lazy: async () => ({ Component: (await import("./pages/ARPage")).default }),
+        // Shown for the moment the AR page downloads when it is the first page opened.
+        HydrateFallback: () => <div style={{ minHeight: "100vh", background: "#fec8d5" }} aria-busy="true" />,
       },
       {
         path: "/build-crochet",

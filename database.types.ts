@@ -166,6 +166,8 @@ export type Database = {
           hook_size: string | null
           in_stock: boolean
           making_time: string | null
+          model_ios_url: string | null
+          model_url: string | null
           stitches: string[]
           weight_grams: number | null
           yarn: string | null
@@ -188,6 +190,8 @@ export type Database = {
           hook_size?: string | null
           in_stock?: boolean
           making_time?: string | null
+          model_ios_url?: string | null
+          model_url?: string | null
           stitches?: string[]
           weight_grams?: number | null
           yarn?: string | null
@@ -209,6 +213,8 @@ export type Database = {
           hook_size?: string | null
           in_stock?: boolean
           making_time?: string | null
+          model_ios_url?: string | null
+          model_url?: string | null
           stitches?: string[]
           weight_grams?: number | null
           yarn?: string | null

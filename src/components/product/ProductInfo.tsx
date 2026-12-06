@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { ProductDetails } from "../../types/products";
+import { preloadArPage } from "../ar/preload";
 import { HEART_PATH } from "../home/icons";
 import { formatPrice } from "../home/layout";
 import { box } from "../shop/place";
@@ -86,6 +87,18 @@ export default function ProductInfo({ product }: { product: ProductDetails }) {
           </svg>
         </button>
       </div>
+
+      {product.model_url && (
+        <Link
+          className="product-ar"
+          to={`/ar/${product.id}`}
+          onPointerEnter={() => preloadArPage(product.model_url)}
+          onFocus={() => preloadArPage(product.model_url)}
+          onTouchStart={() => preloadArPage(product.model_url)}
+        >
+          📷 View in your room · 3D &amp; AR
+        </Link>
+      )}
 
       <ul className="product-perks">
         {PERKS.map((perk) => (

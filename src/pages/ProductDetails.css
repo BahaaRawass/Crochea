@@ -358,6 +358,27 @@
   fill: var(--pink);
 }
 
+/* "View in your room": opens the AR page (only for products with a 3D model). */
+.product-ar {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(518 * var(--u));
+  height: calc(56 * var(--u));
+  border: calc(2 * var(--u)) solid var(--pink);
+  border-radius: calc(44.4 * var(--u));
+  background: white;
+  color: var(--pink);
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 150ms ease-out;
+}
+
+.product-ar:hover {
+  background: #fff3f6;
+}
+
 .product-perks {
   display: flex !important;
   flex-wrap: wrap;

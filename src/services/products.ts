@@ -34,3 +34,16 @@ export async function fetchSimilarProducts(categoryId: number, productId: number
 
   return data;
 }
+
+/** The first product that has a 3D model, for `/ar` without a product. */
+export async function fetchFirstArProductId() {
+  const data = (await supabaseClient
+    .from("Products")
+    .select("id")
+    .not("model_url", "is", null)
+    .order("id")
+    .limit(1)
+    .maybeSingle()) as Data<{ id: number } | null>;
+
+  return data;
+}
