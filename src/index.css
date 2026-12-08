@@ -987,7 +987,6 @@
   }
 }
 
-/* The stripes continue behind the scalloped edge of the shared header. */
 #root:has(.contact-page) {
   --contact-stripes: repeating-linear-gradient(
       to right,
@@ -997,16 +996,19 @@
     0 / 100vw 100%;
 }
 
-/* #root:has(.contact-page) > .crochea-header{
-  background: var(--contact-stripes);
-} */
-
-.contact-page__body {
-  background: var(--contact-stripes);
+main:has(> .page-enter > .contact-page) {
+  position: relative;
 }
 
-main:has(> .contact-page) {
-  min-height: 0;
+/* Extend the page backdrop behind the scallops so it scrolls with the content. */
+main:has(> .page-enter > .contact-page)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  height: max(74px, calc(100vw * 118 / 1728));
+  background: var(--contact-stripes);
+  pointer-events: none;
 }
 
 .contact-page {
@@ -1018,6 +1020,7 @@ main:has(> .contact-page) {
 
 .contact-page__body {
   display: grid;
+  background: var(--contact-stripes);
   grid-template-columns: minmax(0, 1fr) 44%;
   gap: 2%;
   align-items: start;
