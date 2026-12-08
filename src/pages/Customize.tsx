@@ -6,8 +6,8 @@ import "../styles/figma-page.css";
 import "./Customize.css";
 
 /*
- * Customization page — built from the "Customization" frame in the Crochea
- * Figma file ("Do Your Customization"). It has three parts:
+ * Studio page — built from the "Studio" frame in the Crochea Figma file
+ * ("Welcome to the Studio"). It shows the three tools side by side:
  *   1. AI Product Generator
  *   2. Customization (colour, size, yarn, extra elements)
  *   3. See it in your space (AR)
@@ -61,7 +61,7 @@ function ReferenceImage({
 }
 
 export default function Customize() {
-  useDocumentTitle("Customize");
+  useDocumentTitle("Studio");
   const navigate = useNavigate();
 
   const [idea, setIdea] = useState("");
@@ -87,10 +87,10 @@ export default function Customize() {
         {/* Page title */}
         <h1 className="customize__heading">
           <span className="customize__do-your" style={box(0, 172, 1728)}>
-            Do Your
+            Welcome to the
           </span>
           <span className="customize__big-title" style={box(0, 192, 1728)}>
-            Customization
+            Studio
           </span>
         </h1>
 

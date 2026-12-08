@@ -195,10 +195,25 @@
   overflow-wrap: anywhere;
 }
 
+/* Name on the left, price on the right of the same line. */
+.product-info__title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+}
+
 .product-info__price {
+  flex: none;
   margin: 0;
   font-size: calc(44 * var(--u));
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Sit the description close under the name. */
+.product-info__title-row + .product-info__description {
+  margin-top: calc(-12 * var(--u));
 }
 
 .product-info__description {

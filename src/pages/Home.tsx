@@ -8,7 +8,7 @@ import {
   ShopByCategory,
 } from "../components/home/ProductSections";
 import {
-  CustomizationFeatures,
+  StudioFeatures,
   Reviews,
   StripedBackdrop,
 } from "../components/home/HomeFeatures";
@@ -26,7 +26,7 @@ export default function Home() {
         <BestSellers items={HomeData.bestSellers} />
         <NewItems items={HomeData.newItems} />
         <ShopByCategory tiles={HomeData.categoryTiles} />
-        <CustomizationFeatures />
+        <StudioFeatures />
         <BagsArrivals items={HomeData.bagsArrivals} />
         <Reviews reviews={HomeData.reviews} />
       </div>

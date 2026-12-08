@@ -5,7 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 
 const navigation = [
   { to: "/", label: "Home" },
-  { to: "/customize", label: "Customization" },
+  { to: "/studio", label: "Studio" },
   { to: "/shop", label: "Shop" },
   { to: "/contact", label: "Contact Us" },
   { to: "/about", label: "About Us" },
@@ -59,12 +59,6 @@ export default function Header() {
         </nav>
 
         <div className="crochea-header__actions">
-          <NavLink to="/wishlist" aria-label="Wishlist">
-            <HeartIcon size={30} />
-          </NavLink>
-          <NavLink to="/cart" aria-label="Shopping cart">
-            <ShoppingCartIcon size={30} />
-          </NavLink>
           {Session ? (
             <button type="button" className="crochea-header__account" onClick={handleSignOut}
               disabled={signingOut} title="Sign out">
@@ -77,6 +71,12 @@ export default function Header() {
               <span>Log in</span>
             </NavLink>
           )}
+          <NavLink to="/wishlist" aria-label="Wishlist">
+            <HeartIcon size={30} />
+          </NavLink>
+          <NavLink to="/cart" aria-label="Shopping cart">
+            <ShoppingCartIcon size={30} />
+          </NavLink>
         </div>
       </div>
       {Session && logoutError && <p className="crochea-header__auth-error" role="alert">{logoutError}</p>}

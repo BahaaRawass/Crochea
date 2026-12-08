@@ -1,6 +1,6 @@
 /*
  * Build Your Own Crochet page — colours and shapes.
- * Positions are set in BuildCrochet.tsx. Styled like the Customization page.
+ * Positions are set in BuildCrochet.tsx. Styled like the Studio page.
  */
 
 .build__light,
@@ -143,7 +143,7 @@
   font-weight: 700;
 }
 
-/* Step 2: options (same as the Customization page) */
+/* Step 2: options (same as the Studio page) */
 .build fieldset {
   inset: 0 auto auto 0;
   border: 0;
@@ -478,4 +478,46 @@
 
 .build__size-input--active {
   border-color: var(--pink);
+}
+
+/* Step 2: live price ---------------------------------------------------- */
+.build__total {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  border-radius: 999px;
+  background: white;
+  color: var(--pink);
+  font-weight: 700;
+  box-shadow: 0 calc(4 * var(--u)) calc(14 * var(--u)) rgb(87 39 58 / 18%);
+}
+
+.build__total-label {
+  position: static;
+  color: rgb(0 0 0 / 55%);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.build__total-value {
+  position: static;
+  display: inline-block;
+  animation: build-price-pop 0.35s ease-out;
+}
+
+@keyframes build-price-pop {
+  0% { scale: 1.35; color: #e0456a; }
+  100% { scale: 1; }
+}
+
+.build__price-parts {
+  color: white;
+  text-align: center;
+  opacity: 0.92;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build__total-value { animation: none; }
 }

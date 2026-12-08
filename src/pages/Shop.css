@@ -106,7 +106,11 @@
 
 .shop-filters__list {
   display: flex;
+  justify-content: center;
+  align-items: center;
   width: max-content;
+  min-width: 100%;
+  height: 100%;
 }
 
 .shop-filters__pill {

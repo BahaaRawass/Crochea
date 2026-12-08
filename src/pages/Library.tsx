@@ -100,7 +100,7 @@ export default function Library() {
             <div className="library-empty" style={{ ...box(GRID_X, GRID_Y, 0, 1284, CARD_H), borderRadius: u(30) }}>
               <h2>No designs here yet</h2>
               <p>Be the first: create one with AI or customize a product.</p>
-              <Link to="/customize">Start designing</Link>
+              <Link to="/studio">Start designing</Link>
             </div>
           )}
         </section>
@@ -139,7 +139,7 @@ export default function Library() {
             <Link to="/ai" className="library-button library-button--solid">
               ✦ Try the AI generator
             </Link>
-            <Link to="/customize" className="library-button">
+            <Link to="/studio" className="library-button">
               Customize a product
             </Link>
           </div>

@@ -30,8 +30,10 @@ export default function ProductInfo({ product }: { product: ProductDetails }) {
         <span className="product-chip product-chip--filled">{product.in_stock ? "In stock" : "Made to order"}</span>
       </div>
 
-      <h1 className="product-info__name">{product.name}</h1>
-      <p className="product-info__price">{product.price === null ? "Price on request" : formatPrice(product.price)}</p>
+      <div className="product-info__title-row">
+        <h1 className="product-info__name">{product.name}</h1>
+        <p className="product-info__price">{product.price === null ? "Price on request" : formatPrice(product.price)}</p>
+      </div>
       {product.description && <p className="product-info__description">{product.description}</p>}
 
       <hr className="product-info__divider" />
@@ -121,7 +123,7 @@ export default function ProductInfo({ product }: { product: ProductDetails }) {
       {product.customizable && (
         <p className="product-custom">
           Want other colours or your name on it?{" "}
-          <Link to="/customize">Customize it →</Link>
+          <Link to="/build-crochet">Customize it →</Link>
         </p>
       )}
     </div>

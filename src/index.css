@@ -87,8 +87,9 @@
 
 .crochea-header__nav {
   grid-area: 1 / 4;
-  display: grid;
-  grid-template-columns: 138fr 210fr 137fr 181fr 101fr;
+  display: flex;
+  justify-content: center;
+  gap: 2.6cqw;
   align-items: center;
   font-size: 1.279cqw;
   line-height: 1.22;

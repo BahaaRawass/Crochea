@@ -1,4 +1,4 @@
-/* Customization page — colours and shapes. Positions are set in Customize.tsx. */
+/* Studio page — colours and shapes. Positions are set in Customize.tsx. */
 
 .customize__canvas {
   height: calc(2665 * var(--u)); /* Figma frame height 3018 minus the footer */

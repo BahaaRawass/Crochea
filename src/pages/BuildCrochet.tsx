@@ -16,10 +16,10 @@ import "./BuildCrochet.css";
  *   /build-crochet?step=3  Your crochet (summary + price)
  *
  * There is no Figma frame for this page, so it reuses the look of the
- * Customization page (same cards, colours, waves and stripes).
+ * Studio page (same cards, colours, waves and stripes).
  * Positions are in "Figma pixels" on a 1728px-wide canvas (see figmaLayout.ts).
  *
- * The "customize" button on the Customization page opens this page and
+ * The "customize" button on the Studio page opens this page and
  * sends the colour / size / yarn / elements chosen there, so they are
  * already filled in here.
  */
@@ -47,7 +47,7 @@ const pieces: Piece[] = [
   { id: "doll", name: "Crochet doll", basePrice: 30, image: "/images/about/about-doll.webp", area: [0.38, 0.55, 0.75, 0.85], lightness: 0.35, recolor: false },
 ];
 
-// Same colours as the Customization page.
+// Same colours as the Studio page.
 // lightness: how light each colour is (0 = black, 1 = white).
 const colors = [
   { name: "Cream", value: "#f8f5f4", lightness: 0.96 },
@@ -92,7 +92,7 @@ const chipLefts = [246, 358, 470, 582, 694];
 // Left edge of each piece card in step 1.
 const pieceLefts = [242, 498, 754, 1010, 1266];
 
-/** What the Customization page sends when you press "customize". */
+/** What the Studio page sends when you press "customize". */
 type CustomizeChoices = {
   color?: string;
   size?: string;
@@ -131,11 +131,11 @@ async function capture(...args: Parameters<typeof import("../components/share/ca
 }
 
 export default function BuildCrochet() {
-  useDocumentTitle("Build Your Own Crochet");
+  useDocumentTitle("Customize Your Crochet");
   const navigate = useNavigate();
   const location = useLocation();
   const fromCustomize = (location.state ?? {}) as CustomizeChoices;
-  // Choices sent from the Customization page win; otherwise continue the saved design.
+  // Choices sent from the Studio page win; otherwise continue the saved design.
   const [draft] = useState(() => (location.state ? {} : readDraft()));
   const bag = useShoppingBag();
 
@@ -196,8 +196,16 @@ export default function BuildCrochet() {
   const price = Math.round(
     piece.basePrice * sizeFactor + yarnExtra + elements.length * ELEMENT_PRICE,
   );
+  // How the price is made, shown under the preview so nobody has to add it up.
+  const sizeExtra = Math.round(piece.basePrice * sizeFactor) - piece.basePrice;
+  const priceParts = [
+    `${piece.name} ${piece.basePrice}$`,
+    sizeExtra && `size ${sizeExtra > 0 ? "+" : "−"}${Math.abs(sizeExtra)}$`,
+    yarnExtra && `${yarn} +${yarnExtra}$`,
+    elements.length > 0 && `${elements.length} element${elements.length > 1 ? "s" : ""} +${elements.length * ELEMENT_PRICE}$`,
+  ].filter(Boolean);
 
-  // A bag with geese has its own photo (the one from the Customization page),
+  // A bag with geese has its own photo (the one from the Studio page),
   // so the geese are not drawn on top of it.
   const hasGoosePhoto = piece.id === "bag" && elements.includes("Geese");
   const previewImage = hasGoosePhoto ? "/images/customize/custom-goose-bag.webp" : piece.image;
@@ -284,7 +292,7 @@ export default function BuildCrochet() {
   }
 
   // Height of each step's canvas (the part above the footer), in Figma pixels.
-  const canvasHeight = [1160, 1420, 1300][step - 1];
+  const canvasHeight = [1160, 1400, 1300][step - 1];
 
   /*
    * Recolouring the photo, in two layers:
@@ -342,7 +350,7 @@ export default function BuildCrochet() {
         {/* Page title */}
         <h1 className="build__heading">
           <span className="build__kicker" style={box(0, 172, 1728)}>
-            Build Your Own
+            Customize Your Own
           </span>
           <span className="build__big-title" style={box(0, 192, 1728)}>
             Crochet
@@ -433,12 +441,12 @@ export default function BuildCrochet() {
         {/* Step 2 — Make it yours (customization) ----------------------- */}
         {step === 2 && (
           <section aria-labelledby="step-style">
-            <div className="build__pink" style={box(0, 470, 1728, 772)} />
+            <div className="build__pink" style={box(0, 470, 1728, 850)} />
             <img className="figma-wave" style={box(-39, 443, 2080)} src="/images/customize/wave-band.svg" alt="" />
-            <img className="figma-wave" style={box(-60, 1218.7, 2080)} src="/images/customize/wave-band.svg" alt="" />
+            <img className="figma-wave" style={box(-60, 1296.7, 2080)} src="/images/customize/wave-band.svg" alt="" />
 
-            <div className="build__card build__card--white" style={box(122, 533, 1486, 630)} />
-            <div className="build__card-inner build__card-inner--light" style={box(163, 572, 1405, 548)} />
+            <div className="build__card build__card--white" style={box(122, 533, 1486, 700)} />
+            <div className="build__card-inner build__card-inner--light" style={box(163, 572, 1405, 620)} />
 
             <img style={box(246.4, 617, 31.45, 26.6)} src="/images/customize/icon-palette-white.svg" alt="" />
             <h2 id="step-style" className="build__section-title build__white-text" style={text(288.4, 605.5, 42)}>
@@ -524,7 +532,8 @@ export default function BuildCrochet() {
                   key={option.name}
                   type="button"
                   className="build__option"
-                  title={option.extra ? `+${option.extra}$` : "included"}
+                  title={option.extra ? `+${option.extra}$` : "included in the price"}
+                  aria-label={`${option.name}, ${option.extra ? `+${option.extra}$` : "included"}`}
                   style={{ ...box(pillLefts[index % 4], 862 + Math.floor(index / 4) * 39, 110, 31), fontSize: px(18) }}
                   aria-pressed={yarn === option.name}
                   onClick={() => setYarn(option.name)}
@@ -571,11 +580,20 @@ export default function BuildCrochet() {
               <span className="build__preview-dot" style={{ background: colorValue }} />
               {piece.name} · {isCustomColor ? "Custom colour" : colorLabel} · {sizeLabel} · {yarn}
             </p>
+            <p className="build__price-parts" style={text(874, 1046, 17, 628)}>
+              {priceParts.join("  ·  ")}
+            </p>
+
+            {/* Live price: changes as soon as an option is picked */}
+            <p className="build__total" style={{ ...box(1312, 648, 170, 56), fontSize: px(26) }} aria-live="polite">
+              <span className="build__total-label" style={{ fontSize: px(15) }}>Total</span>
+              <span key={price} className="build__total-value">{price}$</span>
+            </p>
 
             <button
               type="button"
               className="figma-pill build__outline-pink"
-              style={{ ...box(589, 1292, 260, 52), fontSize: px(22.4) }}
+              style={{ ...box(874, 1110, 300, 52), fontSize: px(22.4) }}
               onClick={() => goToStep(1)}
             >
               ← Back
@@ -583,7 +601,7 @@ export default function BuildCrochet() {
             <button
               type="button"
               className="figma-pill"
-              style={{ ...box(879, 1292, 260, 52), fontSize: px(22.4) }}
+              style={{ ...box(1202, 1110, 300, 52), fontSize: px(22.4) }}
               onClick={() => goToStep(3)}
             >
               Next: Your crochet →

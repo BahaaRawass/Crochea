@@ -3,7 +3,7 @@ import type { Review } from "../../types/home";
 import { Stars } from "./HomeParts";
 import { at, centredAt, centredOnPage, onPage, u } from "./layout";
 
-/* --------------------------------------------------------------- Customization */
+/* ------------------------------------------- Studio (AI, Customize, AR) */
 
 type FeatureCard = {
   title: string;
@@ -38,10 +38,10 @@ const featureCards: FeatureCard[] = [
     buttonAt: [193.34, 141.41, -0.26],
   },
   {
-    title: "Costumization",
+    title: "Customization",
     text: "Choose your color ,size, type of yarn and details",
-    action: "Costumize now",
-    to: "/customize",
+    action: "Customize now",
+    to: "/build-crochet",
     x: 1268.7,
     y: 3412.87,
     rotate: -0.32,
@@ -65,9 +65,9 @@ const featureCards: FeatureCard[] = [
   },
 ];
 
-export function CustomizationFeatures() {
+export function StudioFeatures() {
   return (
-    <section aria-labelledby="home-customization-title">
+    <section aria-labelledby="home-studio-title">
       <div className="home-panel" style={{ ...onPage(193, 3148, 1343, 671), borderRadius: u(126.358) }} />
       <img
         className="home-abs"
@@ -75,8 +75,8 @@ export function CustomizationFeatures() {
         src="/images/home/custom-tote.webp"
         alt="Hands holding a burgundy crochet tote bag with a white goose"
       />
-      <h2 id="home-customization-title" className="home-title" style={onPage(662, 3205.35)}>
-        Customization
+      <h2 id="home-studio-title" className="home-title" style={{ ...onPage(193, 3205.35, 1343), textAlign: "center" }}>
+        <Link to="/studio" style={{ position: "static" }}>Our Studio</Link>
       </h2>
       <img
         className="home-abs"

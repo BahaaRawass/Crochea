@@ -105,13 +105,6 @@ export default function About() {
             little world filled with playful textures, bright colors, and
             pieces made with heart.
           </p>
-          <a
-            className="about__small-button"
-            href="#our-story"
-            style={{ ...box(603, 1121, 153, 40), fontSize: px(16) }}
-          >
-            Read Our Story
-          </a>
         </section>
 
         {/* Vision and Mission */}

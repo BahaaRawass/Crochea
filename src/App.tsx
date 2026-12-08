@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import Customize from "./pages/Customize";
@@ -23,8 +23,13 @@ const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: "/customize",
+        path: "/studio",
         element: <Customize />,
+      },
+      {
+        // Old address of the Studio page.
+        path: "/customize",
+        element: <Navigate to="/studio" replace />,
       },
       {
         path: "/shop",
