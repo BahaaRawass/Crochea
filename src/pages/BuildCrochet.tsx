@@ -3,6 +3,9 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { box, px, text } from "../utils/figmaLayout";
 import ElementDecorations from "../components/ElementDecorations";
+import ShareDialog from "../components/share/ShareDialog";
+import { useShoppingBag } from "../hooks/useShoppingBag";
+import { uploadDesignImage } from "../services/library";
 import "../styles/figma-page.css";
 import "./BuildCrochet.css";
 
@@ -97,10 +100,44 @@ type CustomizeChoices = {
   elements?: string;
 };
 
+/*
+ * The design in progress is kept for this browser tab, so it is still there
+ * after logging in (Share / Add to cart need an account) or refreshing.
+ */
+const DRAFT_KEY = "crochea:build-draft";
+type Draft = {
+  pieceId: string;
+  color: string;
+  size: string;
+  customSize: string;
+  yarn: string;
+  elements: string[];
+  notes: string;
+};
+
+function readDraft(): Partial<Draft> {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Makes the picture of the design (loaded only when needed). */
+async function capture(...args: Parameters<typeof import("../components/share/captureDesign").captureDesign>) {
+  const { captureDesign } = await import("../components/share/captureDesign");
+  return captureDesign(...args);
+}
+
 export default function BuildCrochet() {
   useDocumentTitle("Build Your Own Crochet");
   const navigate = useNavigate();
-  const fromCustomize = (useLocation().state ?? {}) as CustomizeChoices;
+  const location = useLocation();
+  const fromCustomize = (location.state ?? {}) as CustomizeChoices;
+  // Choices sent from the Customization page win; otherwise continue the saved design.
+  const [draft] = useState(() => (location.state ? {} : readDraft()));
+  const bag = useShoppingBag();
 
   // Which step is showing comes from the address (?step=2), so the
   // browser's Back button goes to the previous step.
@@ -113,15 +150,35 @@ export default function BuildCrochet() {
     window.scrollTo({ top: 0 });
   }, [step]);
 
-  const [pieceId, setPieceId] = useState(pieces[0].id);
+  const [pieceId, setPieceId] = useState(
+    pieces.some((item) => item.id === draft.pieceId) ? (draft.pieceId as string) : pieces[0].id,
+  );
   // "" = keep the colour of the photo until a colour circle is clicked.
-  const [color, setColor] = useState(fromCustomize.color ?? "");
-  const [size, setSize] = useState(fromCustomize.size || "medium");
+  const [color, setColor] = useState(fromCustomize.color ?? draft.color ?? "");
+  const [size, setSize] = useState(fromCustomize.size || draft.size || "medium");
   // The size the customer types when they pick "custom" (e.g. "35 × 25 cm").
-  const [customSize, setCustomSize] = useState("");
-  const [yarn, setYarn] = useState(fromCustomize.yarn || "cotton");
-  const [elements, setElements] = useState<string[]>([]);
-  const [notes, setNotes] = useState(fromCustomize.elements ?? "");
+  const [customSize, setCustomSize] = useState(draft.customSize ?? "");
+  const [yarn, setYarn] = useState(fromCustomize.yarn || draft.yarn || "cotton");
+  const [elements, setElements] = useState<string[]>(
+    Array.isArray(draft.elements) ? draft.elements.filter((name) => elementOptions.includes(name)) : [],
+  );
+  const [notes, setNotes] = useState(fromCustomize.elements ?? draft.notes ?? "");
+
+  // Remember the design for this tab.
+  useEffect(() => {
+    try {
+      const saved: Draft = { pieceId, color, size, customSize, yarn, elements, notes };
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(saved));
+    } catch {
+      /* Storage can be disabled; the design still works on this page. */
+    }
+  }, [pieceId, color, size, customSize, yarn, elements, notes]);
+
+  // Share to the Library: the picture is made first, then the pop-up opens with it.
+  const [share, setShare] = useState<{ blob: Blob; url: string } | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [busy, setBusy] = useState<"" | "share" | "cart">("");
+  const [problem, setProblem] = useState("");
 
   const piece = pieces.find((item) => item.id === pieceId) ?? pieces[0];
   // The colour is either one of the circles (its name) or any colour picked
@@ -167,6 +224,64 @@ export default function BuildCrochet() {
   };
 
   const order = { piece: piece.name, color: colorLabel, size: sizeLabel, yarn, elements, notes, price };
+
+  /** What is drawn in the preview, for the picture. */
+  const designToCapture = {
+    image: previewImage,
+    fillsFrame: Boolean(piece.fillsFrame),
+    colorValue: chosenColor && piece.recolor !== false ? chosenColor.value : undefined,
+    brightness: chosenColor
+      ? piece.fillsFrame
+        ? Math.max(1, Math.min(4, Math.max(0.3, chosenColor.lightness / piece.lightness)))
+        : Math.min(4, Math.max(0.3, chosenColor.lightness / piece.lightness))
+      : 1,
+    elements: drawnElements,
+    area: piece.area,
+  };
+
+  async function openShare() {
+    if (!bag.requireLogin("Log in to share your design to the Library.")) return;
+    setBusy("share");
+    setProblem("");
+    try {
+      const blob = await capture(designToCapture);
+      if (share) URL.revokeObjectURL(share.url);
+      setShare({ blob, url: URL.createObjectURL(blob) });
+      setShareOpen(true);
+    } catch (error) {
+      console.error("Error making the design picture:\n", error);
+      setProblem("We couldn't prepare your design. Please try again.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function addToCart() {
+    if (!bag.requireLogin("Log in to add your crochet to the cart.")) return;
+    setBusy("cart");
+    setProblem("");
+    // The cart shows the real design; if the picture fails, the piece's photo is used.
+    let image = piece.image;
+    try {
+      const upload = await uploadDesignImage(await capture(designToCapture), "cart");
+      if (upload.url) image = upload.url;
+    } catch (error) {
+      console.error("Error making the design picture:\n", error);
+    }
+    const added = await bag.addCustomToCart({
+      piece: piece.name,
+      color: colorLabel,
+      size: sizeLabel,
+      yarn,
+      elements,
+      notes,
+      price,
+      image,
+    });
+    setBusy("");
+    if (added) navigate("/cart");
+    else setProblem("We couldn't add it to your cart. Please try again.");
+  }
 
   // Height of each step's canvas (the part above the footer), in Figma pixels.
   const canvasHeight = [1160, 1420, 1300][step - 1];
@@ -512,6 +627,20 @@ export default function BuildCrochet() {
             >
               Start over
             </button>
+            <button
+              type="button"
+              className="build__small-button build__share-button"
+              style={{ ...box(415, 990, 230, 40), fontSize: px(16) }}
+              onClick={openShare}
+              disabled={busy !== ""}
+            >
+              {busy === "share" ? "Preparing…" : "✦ Share to Library"}
+            </button>
+            {problem && (
+              <p className="build__problem" role="alert" style={text(246, 1040, 15, 560)}>
+                {problem}
+              </p>
+            )}
 
             {/* Price panel */}
             <div className="build__preview" style={box(873, 605, 628, 435)} />
@@ -528,9 +657,10 @@ export default function BuildCrochet() {
               type="button"
               className="figma-pill build__white-pill"
               style={{ ...box(939, 940, 240, 50), fontSize: px(22.4) }}
-              onClick={() => navigate("/cart", { state: { order } })}
+              onClick={addToCart}
+              disabled={busy !== ""}
             >
-              Add to cart
+              {busy === "cart" ? "Adding…" : "Add to cart"}
             </button>
             <button
               type="button"
@@ -550,6 +680,23 @@ export default function BuildCrochet() {
               ← Back
             </button>
           </section>
+        )}
+
+        {share && (
+          <ShareDialog
+            open={shareOpen}
+            onClose={() => setShareOpen(false)}
+            previewUrl={share.url}
+            makeImage={() => Promise.resolve(share.blob)}
+            defaultTitle={`${colorLabel === "Original colour" ? "" : `${isCustomColor ? "Custom-colour" : colorLabel} `}${piece.name.toLowerCase()}`.replace(/^./, (letter) => letter.toUpperCase())}
+            details={{
+              kind: "custom",
+              colors: chosenColor ? [{ name: isCustomColor ? "Custom colour" : chosenColor.name, hex: chosenColor.value }] : [],
+              size: sizeLabel,
+              yarn,
+              elements: [...elements, notes].filter(Boolean).join(", "),
+            }}
+          />
         )}
 
         {/* Wave just above the footer */}

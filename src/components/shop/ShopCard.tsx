@@ -1,5 +1,6 @@
 import type { SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
+import { useShoppingBag } from "../../hooks/useShoppingBag";
 import type { ShopShowcaseItem } from "../../types/shop";
 import { HeartButton } from "../home/HomeParts";
 import { formatPrice, u } from "../home/layout";
@@ -26,6 +27,8 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
   const { product } = item;
   const image = item.image ?? product.images?.[0];
   const productLink = `/product/${product.id}`;
+  const bag = useShoppingBag();
+  const added = bag.inCart(product.id);
 
   return (
     <article
@@ -71,17 +74,21 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
         type="button"
         className="shop-plus"
         style={box(plus[0], plus[1], plus[2], plus[3], plus[4])}
-        aria-label={`Add ${product.name} to cart`}
+        aria-label={added ? `Remove ${product.name} from cart` : `Add ${product.name} to cart`}
+        aria-pressed={added}
+        disabled={product.price === null}
+        onClick={() => void bag.toggleCart(product.id, product.name)}
       >
         <span className="shop-plus__dot" style={box(plus[5] - plus[0], plus[6] - plus[1], 0, plus[7], plus[8])} />
         <span className="shop-plus__sign" style={{ ...box(plus[9] - plus[0], plus[10] - plus[1]), fontSize: u(plus[11]) }}>
-          +
+          {added ? "✓" : "+"}
         </span>
       </button>
 
       {heart && (
         <HeartButton
           productName={product.name}
+          productId={product.id}
           size={heart[3]}
           style={box(heart[0], heart[1], heart[2])}
         />

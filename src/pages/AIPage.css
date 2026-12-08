@@ -87,7 +87,24 @@
 }
 .chat-history strong,
 .chat-history figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
   font-size: .8rem;
+}
+.chat-share {
+  padding: .45rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ff8fa6;
+  color: white;
+  font: 600 .9rem/1 "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background 150ms ease-out;
+}
+.chat-share:hover {
+  background: #f2738f;
 }
 .chat-user {
   align-self: flex-end;

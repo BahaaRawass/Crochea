@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import ShareDialog from "../components/share/ShareDialog";
 import { useAuth } from "../hooks/useAuth";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
@@ -50,6 +51,9 @@ function Thread(
   const active = useRef(false);
   const sending = useRef(false);
   const end = useRef<HTMLDivElement>(null);
+  // The picture being shared to the Library (with what was asked for it).
+  const [sharing, setSharing] = useState<{ url: string; prompt: string; key: string } | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     active.current = true;
@@ -176,7 +180,26 @@ function Thread(
                   : (
                     <button onClick={() => reload((v) => v + 1)}>Reload image</button>
                   )}
-                <figcaption>Image {m.image_number}</figcaption>
+                <figcaption>
+                  Image {m.image_number}
+                  {urls[m.image_path] && (
+                    <button
+                      type="button"
+                      className="chat-share"
+                      onClick={() => {
+                        // What the person asked for: their last message before this picture.
+                        const asked = messages
+                          .slice(0, messages.indexOf(m))
+                          .reverse()
+                          .find((item) => item.role === "user");
+                        setSharing({ url: urls[m.image_path!], prompt: asked?.content ?? m.content, key: m.image_path! });
+                        setShareOpen(true);
+                      }}
+                    >
+                      ✦ Share to Library
+                    </button>
+                  )}
+                </figcaption>
               </figure>
             )}
           </article>
@@ -189,6 +212,20 @@ function Thread(
         )}
         <div ref={end} />
       </div>
+      {sharing && (
+        <ShareDialog
+          key={sharing.key}
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          previewUrl={sharing.url}
+          makeImage={async () => {
+            const response = await fetch(sharing.url);
+            if (!response.ok) throw new Error(`Image download failed (${response.status})`);
+            return response.blob();
+          }}
+          details={{ kind: "ai", prompt: sharing.prompt }}
+        />
+      )}
       <form className="chat-composer" onSubmit={submit}>
         {error && <p role="alert">{error}</p>}
         {retry && !busy && !error && <p>This message is awaiting a reply. Retry to continue.</p>}

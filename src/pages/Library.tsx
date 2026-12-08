@@ -128,12 +128,12 @@ export default function Library() {
             Make your own
           </h2>
           <p className="library-cta__text" style={box(110, 180, 0, 560)}>
-            Design a piece with our AI generator or customize any product. As soon as you order it, it joins the Library for everyone to see.
+            Design a piece with our AI generator or build your own crochet, then press Share. It joins the Library with your name for everyone to see.
           </p>
           <ol className="library-steps" style={box(110, 300)}>
-            <li>Create it with AI or customize a product</li>
-            <li>Order your piece</li>
-            <li>It appears in the Library</li>
+            <li>Create it with AI or build your own</li>
+            <li>Log in and press ✦ Share</li>
+            <li>Give it a title: it appears here</li>
           </ol>
           <div className="library-cta__buttons" style={box(110, 480)}>
             <Link to="/ai" className="library-button library-button--solid">

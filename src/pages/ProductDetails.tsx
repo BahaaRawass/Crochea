@@ -100,7 +100,7 @@ export default function ProductDetails() {
 
         {Product ? (
           <div key={Product.id} className="product-page__top">
-            <ProductGallery name={Product.name} images={Product.images} />
+            <ProductGallery productId={Product.id} name={Product.name} images={Product.images} />
             <ProductInfo product={Product} />
             <CrochetDetails product={Product} />
           </div>

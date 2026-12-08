@@ -10,9 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { products } from "../data/cartProducts";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useShoppingBag } from "../hooks/useShoppingBag";
+import { type CartLine, useShoppingBag } from "../hooks/useShoppingBag";
 
 function CardDetails({
   subtotal,
@@ -94,19 +93,45 @@ function CardDetails({
   );
 }
 
+/** What one cart line shows, for a shop product or a custom piece. */
+function describe(line: CartLine) {
+  if (line.custom) {
+    const { piece, color, size, yarn, elements, notes, price, image } = line.custom;
+    const details = [color, size, yarn, elements.length ? elements.join(", ") : ""].filter(Boolean).join(" · ");
+    return {
+      name: `Custom ${piece.toLowerCase()}`,
+      image,
+      price,
+      description: `Your own design: ${details}.${notes ? ` Notes: “${notes}”` : ""}`,
+      summary: details,
+      colors: [] as { name: string; hex: string }[],
+      colorLabel: color,
+    };
+  }
+  const product = line.product;
+  const description = product?.description ?? "";
+  const firstSentence = description.split(/(?<=\.)\s/)[0] ?? description;
+  return {
+    name: product?.name ?? "Product",
+    image: product?.image ?? "",
+    price: product?.price ?? 0,
+    description,
+    summary: firstSentence.length > 90 ? `${firstSentence.slice(0, 87)}…` : firstSentence,
+    colors: product?.colors ?? [],
+    colorLabel: product?.colors.map((colour) => colour.name).join("/") ?? "",
+  };
+}
+
 export default function Cart() {
   useDocumentTitle("Cart");
-  const { lines, wishlist, toggleCart, toggleWishlist, updateLine } =
-    useShoppingBag();
+  const bag = useShoppingBag();
+  const { lines, ready, signedIn, updateLine, removeLine, toggleWishlist, inWishlist, clearCart } = bag;
   const [showDetails, setShowDetails] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const orderButton = useRef<HTMLButtonElement>(null);
-  const items = lines.flatMap((line) => {
-    const product = products.find((item) => item.id === line.id);
-    return product ? [{ ...line, product }] : [];
-  });
+  const items = lines.map((line) => ({ line, ...describe(line) }));
   const subtotal = items.reduce(
-    (sum, item) =>
-      sum + (item.selected ? item.product.price * item.quantity : 0),
+    (sum, item) => sum + (item.line.selected ? item.price * item.line.quantity : 0),
     0,
   );
   const checkout = showDetails && subtotal > 0;
@@ -118,7 +143,18 @@ export default function Cart() {
     >
       <h1 id="cart-heading">Your Cart</h1>
       <div className="cart-page__body">
-        {items.length === 0 ? (
+        {!ready ? (
+          <div className="cart-page__empty" aria-busy="true">
+            <p>Loading your cart…</p>
+          </div>
+        ) : !signedIn ? (
+          <div className="cart-page__empty">
+            <p>Log in to see your cart. It is saved to your account, so it follows you on every device.</p>
+            <Link to="/login" state={{ from: "/cart" }}>
+              Log in
+            </Link>
+          </div>
+        ) : items.length === 0 ? (
           <div className="cart-page__empty">
             <p>Your cart is empty.</p>
             <Link to="/shop">Continue shopping</Link>
@@ -126,9 +162,10 @@ export default function Cart() {
         ) : (
           <>
             <ul className="cart-list" aria-label="Cart items">
-              {items.map(({ product, quantity, selected }) => {
-                const { id, name, image, price, color } = product;
-                const saved = wishlist.includes(id);
+              {items.map(({ line, name, image, price, description, summary, colors, colorLabel }) => {
+                const { id, quantity, selected, productId } = line;
+                const saved = productId !== null && inWishlist(productId);
+                const leavesNothingSelected = selected && subtotal === price * quantity;
                 return (
                   <li className="cart-line" key={id}>
                     <label className="cart-line__select">
@@ -137,38 +174,34 @@ export default function Cart() {
                         checked={selected}
                         aria-label={`Select ${name}`}
                         onChange={() => {
-                          if (selected && subtotal === price * quantity)
-                            setShowDetails(false);
-                          updateLine(id, (line) => ({
-                            ...line,
-                            selected: !line.selected,
-                          }));
+                          if (leavesNothingSelected) setShowDetails(false);
+                          void updateLine(id, { selected: !selected });
                         }}
                       />
                       <Check aria-hidden="true" />
                     </label>
-                    <img className="cart-line__photo" src={image} alt={name} />
+                    {productId !== null ? (
+                      <Link to={`/product/${productId}`} className="cart-line__photo-link">
+                        <img className="cart-line__photo" src={image} alt={name} />
+                      </Link>
+                    ) : (
+                      <img className="cart-line__photo" src={image} alt={name} />
+                    )}
                     <div className="cart-line__details">
-                      <h2
-                        className={
-                          checkout || !product.description
-                            ? undefined
-                            : "sr-only"
-                        }
-                      >
-                        {name}
-                      </h2>
-                      <p>{checkout ? product.summary : product.description}</p>
-                      {color && (
+                      <h2>{name}</h2>
+                      <p>{checkout ? summary : description}</p>
+                      {colorLabel && (
                         <span className="cart-line__color">
                           <i
-                            className={
-                              color === "Burgundy"
-                                ? "cart-line__swatch--solid"
-                                : undefined
+                            style={
+                              colors.length === 1
+                                ? { background: colors[0].hex }
+                                : colors.length > 1
+                                  ? { background: `linear-gradient(to right, ${colors[0].hex} 50%, ${colors[1].hex} 50%)` }
+                                  : undefined
                             }
                           />
-                          {color}
+                          {colorLabel}
                           <ChevronDown aria-hidden="true" />
                         </span>
                       )}
@@ -186,12 +219,7 @@ export default function Cart() {
                             type="button"
                             aria-label={`Decrease ${name} quantity`}
                             disabled={quantity <= 1}
-                            onClick={() =>
-                              updateLine(id, (line) => ({
-                                ...line,
-                                quantity: Math.max(1, line.quantity - 1),
-                              }))
-                            }
+                            onClick={() => void updateLine(id, { quantity: Math.max(1, quantity - 1) })}
                           >
                             <Minus />
                           </button>
@@ -201,32 +229,29 @@ export default function Cart() {
                           <button
                             type="button"
                             aria-label={`Increase ${name} quantity`}
-                            onClick={() =>
-                              updateLine(id, (line) => ({
-                                ...line,
-                                quantity: line.quantity + 1,
-                              }))
-                            }
+                            disabled={quantity >= 99}
+                            onClick={() => void updateLine(id, { quantity: Math.min(99, quantity + 1) })}
                           >
                             <Plus />
                           </button>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        aria-label={`${saved ? "Remove" : "Save"} ${name} ${saved ? "from" : "to"} wishlist`}
-                        aria-pressed={saved}
-                        onClick={() => toggleWishlist(id)}
-                      >
-                        <Heart />
-                      </button>
+                      {productId !== null && (
+                        <button
+                          type="button"
+                          aria-label={`${saved ? "Remove" : "Save"} ${name} ${saved ? "from" : "to"} wishlist`}
+                          aria-pressed={saved}
+                          onClick={() => void toggleWishlist(productId, name)}
+                        >
+                          <Heart />
+                        </button>
+                      )}
                       <button
                         type="button"
                         aria-label={`Remove ${name} from cart`}
                         onClick={() => {
-                          if (selected && subtotal === price * quantity)
-                            setShowDetails(false);
-                          toggleCart(id);
+                          if (leavesNothingSelected) setShowDetails(false);
+                          void removeLine(id);
                         }}
                       >
                         <Trash2 />
@@ -236,25 +261,52 @@ export default function Cart() {
                 );
               })}
             </ul>
-            {checkout ? (
-              <CardDetails
-                subtotal={subtotal}
-                onClose={() => {
-                  setShowDetails(false);
-                  requestAnimationFrame(() => orderButton.current?.focus());
-                }}
-              />
-            ) : (
-              <button
-                type="button"
-                className="cart-page__order"
-                ref={orderButton}
-                disabled={!subtotal}
-                onClick={() => setShowDetails(true)}
-              >
-                Order Now
-              </button>
-            )}
+            <div className="cart-page__side">
+              {checkout ? (
+                <CardDetails
+                  subtotal={subtotal}
+                  onClose={() => {
+                    setShowDetails(false);
+                    requestAnimationFrame(() => orderButton.current?.focus());
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="cart-page__order"
+                  ref={orderButton}
+                  disabled={!subtotal}
+                  onClick={() => setShowDetails(true)}
+                >
+                  Order Now
+                </button>
+              )}
+              <div className="cart-page__clear">
+                {confirmClear ? (
+                  <>
+                    <span>Remove all {items.length} items?</span>
+                    <button
+                      type="button"
+                      className="cart-page__clear-yes"
+                      onClick={() => {
+                        setConfirmClear(false);
+                        setShowDetails(false);
+                        void clearCart();
+                      }}
+                    >
+                      Yes, clear it
+                    </button>
+                    <button type="button" onClick={() => setConfirmClear(false)}>
+                      Keep my cart
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={() => setConfirmClear(true)}>
+                    <Trash2 aria-hidden="true" /> Clear cart
+                  </button>
+                )}
+              </div>
+            </div>
           </>
         )}
       </div>

@@ -292,6 +292,29 @@
   cursor: pointer;
 }
 
+/* "Share to Library": the filled pink version. */
+.build__share-button {
+  background: var(--pink);
+  color: white;
+  font-weight: 600;
+}
+
+.build__share-button:hover:not(:disabled) {
+  background: #f2738f;
+}
+
+.build__small-button:disabled,
+.build .figma-pill:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.build__problem {
+  margin: 0;
+  color: #c2405c;
+  font-weight: 600;
+}
+
 .build__price-label,
 .build__price,
 .build__price-note {

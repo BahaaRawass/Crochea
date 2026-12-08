@@ -37,25 +37,39 @@ export default function LibraryCard({ design, x, y, tilt }: LibraryCardProps) {
       <span className={`library-badge${ai ? " library-badge--ai" : ""}`} style={box(24, 24)}>
         {ai ? "✦ AI design" : "Customized"}
       </span>
-      <HeartButton productName={design.title} size={31} style={box(245, 24)} />
+      <HeartButton productName={design.title} productId={design.product_id} size={31} style={box(245, 24)} />
 
       <h3 className="library-card__title" style={box(20, 304, 0, 260)}>
         {design.product_id ? <Link to={`/product/${design.product_id}`}>{design.title}</Link> : design.title}
       </h3>
 
       {ai ? (
-        design.prompt && (
-          <p className="library-card__prompt" style={box(20, 338, 0, 260)}>
-            “{design.prompt}”
+        // The creator's own words come first; otherwise what they asked the AI.
+        design.description ? (
+          <p className="library-card__description library-card__description--two" style={box(20, 338, 0, 260)} title={design.prompt ?? undefined}>
+            {design.description}
           </p>
+        ) : (
+          design.prompt && (
+            <p className="library-card__prompt" style={box(20, 338, 0, 260)}>
+              “{design.prompt}”
+            </p>
+          )
         )
       ) : (
-        <p className="library-card__choices" style={box(20, 342, 0, 260)} title={design.elements ?? undefined}>
-          {design.colors.map((colour) => (
-            <span key={colour.name} className="library-swatch" style={{ background: colour.hex }} title={colour.name} aria-label={colour.name} />
-          ))}
-          {choices && <span>{choices}</span>}
-        </p>
+        <>
+          <p className="library-card__choices" style={box(20, 338, 0, 260)} title={design.elements ?? undefined}>
+            {design.colors.map((colour) => (
+              <span key={colour.name} className="library-swatch" style={{ background: colour.hex }} title={colour.name} aria-label={colour.name} />
+            ))}
+            {choices && <span>{choices}</span>}
+          </p>
+          {design.description && (
+            <p className="library-card__description" style={box(20, 370, 0, 260)} title={design.description}>
+              {design.description}
+            </p>
+          )}
+        </>
       )}
 
       <span className="library-card__divider" style={box(20, 400, 0, 260, 1.5)} aria-hidden="true" />

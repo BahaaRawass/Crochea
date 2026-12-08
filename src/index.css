@@ -537,10 +537,6 @@
   font-display: swap;
 }
 
-.wishlist__canvas.wishlist__canvas--two-rows {
-  min-height: calc(1224 * var(--u));
-}
-
 .cart-page {
   --cart-pink: #ff8fa6;
   flex: 1;

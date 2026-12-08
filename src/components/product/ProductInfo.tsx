@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useShoppingBag } from "../../hooks/useShoppingBag";
 import type { ProductDetails } from "../../types/products";
 import { preloadArPage } from "../ar/preload";
 import { HEART_PATH } from "../home/icons";
@@ -13,7 +14,9 @@ const PERKS = ["Made to order", "Ships in 3–5 days", "Gift wrap available"];
 export default function ProductInfo({ product }: { product: ProductDetails }) {
   const [quantity, setQuantity] = useState(1);
   const [colour, setColour] = useState(0);
-  const [saved, setSaved] = useState(false);
+  const bag = useShoppingBag();
+  const saved = bag.inWishlist(product.id);
+  const [adding, setAdding] = useState(false);
   const { colors } = product;
 
   return (
@@ -72,15 +75,24 @@ export default function ProductInfo({ product }: { product: ProductDetails }) {
             +
           </button>
         </div>
-        <button type="button" className="product-add" disabled={product.price === null}>
-          Add to cart
+        <button
+          type="button"
+          className="product-add"
+          disabled={product.price === null || adding}
+          onClick={async () => {
+            setAdding(true);
+            await bag.addToCart(product.id, quantity, product.name);
+            setAdding(false);
+          }}
+        >
+          {adding ? "Adding…" : bag.inCart(product.id) ? "Add more to cart" : "Add to cart"}
         </button>
         <button
           type="button"
           className="product-wish"
-          aria-label={`Add ${product.name} to wishlist`}
+          aria-label={saved ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
           aria-pressed={saved}
-          onClick={() => setSaved((value) => !value)}
+          onClick={() => void bag.toggleWishlist(product.id, product.name)}
         >
           <svg viewBox="0 0 31.5695 31.5695" aria-hidden="true">
             <path d={HEART_PATH} strokeWidth="2.55969" strokeLinecap="round" strokeLinejoin="round" />

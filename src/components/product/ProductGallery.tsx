@@ -12,12 +12,13 @@ function markIfLoaded(img: HTMLImageElement | null) {
 }
 
 type ProductGalleryProps = {
+  productId: number;
   name: string;
   images: string[];
 };
 
 /** Big photo card with the wishlist heart, and a row of thumbnails when there are more photos. */
-export default function ProductGallery({ name, images }: ProductGalleryProps) {
+export default function ProductGallery({ productId, name, images }: ProductGalleryProps) {
   const [selected, setSelected] = useState(0);
   const photo = images[selected] ?? images[0];
   const thumbnails = images.slice(0, 4);
@@ -28,7 +29,7 @@ export default function ProductGallery({ name, images }: ProductGalleryProps) {
         <div className="product-photo" style={{ ...box(14, 14, 0, 592, 612), borderRadius: u(30) }}>
           {photo && <img key={photo} src={photo} alt={name} ref={markIfLoaded} onLoad={markLoaded} />}
         </div>
-        <HeartButton productName={name} size={46.5} style={box(540, 36)} />
+        <HeartButton productName={name} productId={productId} size={46.5} style={box(540, 36)} />
         <span className="product-sticker" style={box(30, 560, -4)}>
           Handmade with love
         </span>

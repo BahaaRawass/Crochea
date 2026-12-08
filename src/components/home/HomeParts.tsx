@@ -1,26 +1,35 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { useShoppingBag } from "../../hooks/useShoppingBag";
 import { HEART_PATH } from "./icons";
 import { u } from "./layout";
 
 type HeartButtonProps = {
   productName: string;
+  /** The shop product it saves to the wishlist (needs an account). Without it the heart only lights up. */
+  productId?: number | null;
   size: number;
   style: CSSProperties;
 };
 
-/** Wishlist heart: white with a pink outline, as in the design. */
-export function HeartButton({ productName, size, style }: HeartButtonProps) {
-  const [saved, setSaved] = useState(false);
+/** Wishlist heart: white with a pink outline, as in the design; filled when saved. */
+export function HeartButton({ productName, productId, size, style }: HeartButtonProps) {
+  const bag = useShoppingBag();
+  const [liked, setLiked] = useState(false);
+  const saved = productId ? bag.inWishlist(productId) : liked;
 
   return (
     <button
       type="button"
       className="home-heart"
       style={{ ...style, width: u(size), height: u(size) }}
-      aria-label={`Add ${productName} to wishlist`}
+      aria-label={saved ? `Remove ${productName} from wishlist` : `Add ${productName} to wishlist`}
       aria-pressed={saved}
-      onClick={() => setSaved((value) => !value)}
+      onClick={(event) => {
+        event.preventDefault();
+        if (productId) void bag.toggleWishlist(productId, productName);
+        else setLiked((value) => !value);
+      }}
     >
       <svg viewBox="0 0 31.5695 31.5695" aria-hidden="true">
         <path
@@ -36,6 +45,10 @@ export function HeartButton({ productName, size, style }: HeartButtonProps) {
 
 type PlusButtonProps = {
   label: string;
+  /** The shop product it adds to the cart (needs an account). */
+  productId?: number;
+  /** Used instead of adding to the cart (e.g. "Browse Bags"). */
+  onClick?: () => void;
   outer: [number, number];
   inner: [number, number];
   fontSize: number;
@@ -45,24 +58,35 @@ type PlusButtonProps = {
 /** The white ring + pink dot + "+" used on every product card. */
 export function PlusButton({
   label,
+  productId,
+  onClick,
   outer,
   inner,
   fontSize,
   style,
 }: PlusButtonProps) {
+  const bag = useShoppingBag();
+  const added = productId ? bag.inCart(productId) : false;
+
   return (
     <button
       type="button"
       className="home-plus"
       style={{ ...style, width: u(outer[0]), height: u(outer[1]) }}
-      aria-label={label}
+      aria-label={added ? label.replace(/^Add (.*) to cart$/, "Remove $1 from cart") : label}
+      aria-pressed={productId ? added : undefined}
+      onClick={(event) => {
+        event.preventDefault();
+        if (onClick) onClick();
+        else if (productId) void bag.toggleCart(productId, label.replace(/^Add (.*) to cart$/, "$1"));
+      }}
     >
       <span
         className="home-plus__dot"
         style={{ width: u(inner[0]), height: u(inner[1]) }}
       />
       <span className="home-plus__sign" style={{ fontSize: u(fontSize) }}>
-        +
+        {added ? "✓" : "+"}
       </span>
     </button>
   );

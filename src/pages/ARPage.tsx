@@ -7,6 +7,7 @@ import { box } from "../components/shop/place";
 import { Stripes, Waves } from "../components/shop/ShopSections";
 import { useArLauncher } from "../hooks/useArLauncher";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { useShoppingBag } from "../hooks/useShoppingBag";
 import { useProductDetails } from "../hooks/useProductDetails";
 import { fetchFirstArProductId } from "../services/products";
 import "./Home.css";
@@ -66,6 +67,7 @@ export default function ARPage() {
     ? { name: Product.name, modelUrl: Product.model_url, iosModelUrl: Product.model_ios_url }
     : null;
   const { overlay: overlayRef, ...ar } = useArLauncher(model);
+  const bag = useShoppingBag();
 
   useDocumentTitle(Product ? `${Product.name} in your room` : "View in your room");
 
@@ -179,8 +181,13 @@ export default function ARPage() {
           )}
 
           <div className="ar-side__actions">
-            <button type="button" className="ar-outline-button" disabled={!Product || Product.price === null}>
-              Add to cart
+            <button
+              type="button"
+              className="ar-outline-button"
+              disabled={!Product || Product.price === null}
+              onClick={() => Product && void bag.addToCart(Product.id, 1, Product.name)}
+            >
+              {Product && bag.inCart(Product.id) ? "Add another to cart" : "Add to cart"}
             </button>
             <Link className="ar-outline-button" to={Product ? `/product/${Product.id}` : "/shop"}>
               Product details

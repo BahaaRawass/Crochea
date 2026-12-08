@@ -11,10 +11,12 @@ export type LibraryDesign = Omit<LibraryDesignsTable["Row"], "kind" | "colors"> 
   colors: ProductColor[];
 };
 
-/** What the AI and Customize pages send when someone creates or orders a design. */
+/** What the AI and Build Crochet pages send when someone shares a design. */
 export type NewLibraryDesign = {
   kind: LibraryKind;
   title: string;
+  /** A few words from the creator (optional). */
+  description?: string;
   /** Picture of the design (the AI result or the customized preview). */
   image: string;
   /** AI designs: what the person asked for. */
@@ -26,8 +28,4 @@ export type NewLibraryDesign = {
   elements?: string;
   /** The shop product it was based on, if any. */
   productId?: number;
-  /** True once the person has paid for it. */
-  ordered?: boolean;
-  /** Shown as the creator; "Guest" until accounts are added. */
-  creatorName?: string;
 };
