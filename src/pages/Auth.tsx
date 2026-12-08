@@ -156,11 +156,6 @@ function AuthForm({ mode }: AuthPageProps) {
           </p>
         </div>
       </div>
-      <img
-        className="contact-page__wave"
-        src="/images/contact/wave.svg"
-        alt=""
-      />
     </section>
   );
 }

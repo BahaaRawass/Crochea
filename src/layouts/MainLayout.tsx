@@ -22,7 +22,7 @@ export default function MainLayout() {
         </div>
       </main>
 
-      <Footer />
+      {!pathname.startsWith("/login") && <Footer />}
       {/* "Added to cart" and similar messages, on every page. */}
       <BagToast notice={bag.notice} onClose={bag.dismissNotice} />
       {/* New pages open at the top; Back returns to where you were. */}
