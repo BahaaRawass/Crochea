@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { FeaturedProduct, HomeCategoryTile } from "../../types/home";
 import { HeartButton, PlusButton, SeeMoreLink } from "./HomeParts";
 import {
@@ -55,9 +55,10 @@ export function BestSellers({ items }: { items: FeaturedProduct[] }) {
                 {formatPrice(product.price)}
               </span>
             </Link>
-            <HeartButton productName={product.name} size={25.283} style={centredAt(244.28, 35.88, 25.283, 25.283)} />
+            <HeartButton productName={product.name} productId={product.id} size={25.283} style={centredAt(244.28, 35.88, 25.283, 25.283)} />
             <PlusButton
               label={`Add ${product.name} to cart`}
+              productId={product.id}
               outer={[47.832, 48.516]}
               inner={[34.849, 35.533]}
               fontSize={30.097}
@@ -119,12 +120,13 @@ export function NewItems({ items }: { items: FeaturedProduct[] }) {
             </Link>
             <PlusButton
               label={`Add ${product.name} to cart`}
+              productId={product.id}
               outer={[60.579, 60.579]}
               inner={[44.368, 44.368]}
               fontSize={37.581}
               style={centredAt(152.6, 281.44, 60.579, 60.579, -0.57)}
             />
-            <HeartButton productName={product.name} size={31.57} style={centredAt(265.48, 39.37, 31.57, 31.57, -0.67)} />
+            <HeartButton productName={product.name} productId={product.id} size={31.57} style={centredAt(265.48, 39.37, 31.57, 31.57, -0.67)} />
           </article>
         );
       })}
@@ -148,6 +150,7 @@ const tileLink = (tile: HomeCategoryTile) =>
   tile.link ?? (tile.category_id ? `/shop?category=${tile.category_id}` : "/shop");
 
 export function ShopByCategory({ tiles }: { tiles: HomeCategoryTile[] }) {
+  const navigate = useNavigate();
   return (
     <section aria-labelledby="home-categories-title">
       <h2
@@ -178,6 +181,7 @@ export function ShopByCategory({ tiles }: { tiles: HomeCategoryTile[] }) {
             </Link>
             <PlusButton
               label={`Browse ${tile.title}`}
+              onClick={() => navigate(tileLink(tile))}
               outer={[60.844, 60.844]}
               inner={[44.561, 44.561]}
               fontSize={37.745}
@@ -242,6 +246,7 @@ export function BagsArrivals({ items }: { items: FeaturedProduct[] }) {
             </Link>
             <PlusButton
               label={`Add ${product.name} to cart`}
+              productId={product.id}
               outer={[61.972, 64.606]}
               inner={[45.388, 47.317]}
               fontSize={38.445}

@@ -1,10 +1,16 @@
 import { useState, type SubmitEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { addUser } from "../services/usersService";
 
 type AuthPageProps = { mode: "login" | "signup" };
+
+/** Where to go after logging in: the page that sent you here (e.g. "Share" or "Add to cart"), or Home. */
+function returnPath(state: unknown) {
+  const from = (state as { from?: unknown } | null)?.from;
+  return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
+}
 
 export default function AuthPage({ mode }: AuthPageProps) {
   // Each route starts with its own form and feedback.
@@ -17,6 +23,10 @@ function AuthForm({ mode }: AuthPageProps) {
   useDocumentTitle(title);
   const { Session, SignInWithPassword, SignUp, Error: authError } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = returnPath(location.state);
+  // Why we were sent here, e.g. "Log in to add things to your cart."
+  const reason = (location.state as { reason?: unknown } | null)?.reason;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -36,7 +46,7 @@ function AuthForm({ mode }: AuthPageProps) {
     try {
       if (isLogin) {
         if (await SignInWithPassword(email, password))
-          navigate("/", { replace: true });
+          navigate(backTo, { replace: true });
         return;
       }
 
@@ -61,7 +71,7 @@ function AuthForm({ mode }: AuthPageProps) {
         setNotice("Check your email to confirm your account, then log in.");
         form.reset();
       } else if (!profileError) {
-        navigate("/", { replace: true });
+        navigate(backTo, { replace: true });
       }
     } catch {
       setError("We couldn't complete that request. Please try again.");
@@ -70,7 +80,7 @@ function AuthForm({ mode }: AuthPageProps) {
     }
   }
 
-  if (Session && !submitting && !error) return <Navigate to="/" replace />;
+  if (Session && !submitting && !error) return <Navigate to={backTo} replace />;
 
   return (
     <section className="contact-page auth-page" aria-labelledby="auth-heading">
@@ -81,6 +91,11 @@ function AuthForm({ mode }: AuthPageProps) {
         </div>
         <div className="contact-card auth-card">
           <h1 id="auth-heading">{title}</h1>
+          {typeof reason === "string" && (
+            <p className="auth-card__feedback auth-card__reason" role="status">
+              {reason}
+            </p>
+          )}
           <form onSubmit={handleSubmit} aria-busy={submitting}>
             {!isLogin && (
               <label>
@@ -135,7 +150,7 @@ function AuthForm({ mode }: AuthPageProps) {
           </form>
           <p className="auth-card__switch">
             {isLogin ? "New to Crochea? " : "Already have an account? "}
-            <Link to={isLogin ? "/signup" : "/login"}>
+            <Link to={isLogin ? "/signup" : "/login"} state={location.state}>
               {isLogin ? "Sign up" : "Log in"}
             </Link>
           </p>

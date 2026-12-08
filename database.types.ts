@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      CartItems: {
+        Row: {
+          created_at: string
+          custom: Json | null
+          id: number
+          product_id: number | null
+          quantity: number
+          selected: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          custom?: Json | null
+          id?: never
+          product_id?: number | null
+          quantity?: number
+          selected?: boolean
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          custom?: Json | null
+          id?: never
+          product_id?: number | null
+          quantity?: number
+          selected?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "CartItems_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       Categories: {
         Row: {
           id: number
@@ -126,6 +165,7 @@ export type Database = {
           colors: NonNullable<Json>
           created_at: string
           creator_name: string
+          description: string | null
           elements: string | null
           id: number
           image: string
@@ -136,6 +176,7 @@ export type Database = {
           prompt: string | null
           size: string | null
           title: string
+          user_id: string | null
           yarn: string | null
         }
         ComputedFields: never
@@ -143,6 +184,7 @@ export type Database = {
           colors?: NonNullable<Json>
           created_at?: string
           creator_name?: string
+          description?: string | null
           elements?: string | null
           id?: never
           image: string
@@ -153,12 +195,14 @@ export type Database = {
           prompt?: string | null
           size?: string | null
           title: string
+          user_id?: string | null
           yarn?: string | null
         }
         Update: {
           colors?: NonNullable<Json>
           created_at?: string
           creator_name?: string
+          description?: string | null
           elements?: string | null
           id?: never
           image?: string
@@ -169,6 +213,7 @@ export type Database = {
           prompt?: string | null
           size?: string | null
           title?: string
+          user_id?: string | null
           yarn?: string | null
         }
         Relationships: [
@@ -414,6 +459,33 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      WishlistItems: {
+        Row: {
+          created_at: string
+          product_id: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          product_id: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          product_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "WishlistItems_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "Products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

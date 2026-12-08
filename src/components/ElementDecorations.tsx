@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import { box } from "../utils/figmaLayout";
+import { ELEMENT_SCALE as SCALE_OF_PHOTO, placeElements } from "./elementPlacement";
 
 /*
  * Draws the chosen crochet elements (geese, bows, flowers, hearts, stars)
@@ -16,23 +17,6 @@ import { box } from "../utils/figmaLayout";
  *   - a soft shadow and a slight tilt.
  */
 
-// Where each element goes, inside the piece's "body" area
-// (0 = left/top of that area, 1 = right/bottom). Every element has its own
-// spots, so several elements don't cover each other.
-const spots: Record<string, Array<[number, number]>> = {
-  Bows: [[0, 0], [1, 0]],
-  Stars: [[0.5, 0], [0.5, 1]],
-  Hearts: [[0, 0.33], [1, 0.67]],
-  Flowers: [[1, 0.33], [0, 0.67]],
-  Geese: [[0.5, 0.45], [0.95, 1]],
-};
-
-// A small tilt for each spot, so the patches look hand-sewn.
-const tilts = [-12, 9, -6, 14];
-
-// How big each element is, as a share of the photo size.
-const SCALE = 0.15;
-
 // Dashed line that looks like the stitches around a crochet patch.
 const stitch = {
   stroke: "rgb(90 40 50 / 45%)",
@@ -42,7 +26,7 @@ const stitch = {
 };
 
 /** Hidden SVG that holds the yarn texture used by every shape. */
-function YarnTexture() {
+export function YarnTexture() {
   return (
     <svg className="build-deco__defs" aria-hidden="true" focusable="false">
       <defs>
@@ -62,7 +46,7 @@ function YarnTexture() {
   );
 }
 
-function Goose() {
+export function Goose() {
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
       <g filter="url(#crochet-yarn)">
@@ -78,7 +62,7 @@ function Goose() {
   );
 }
 
-function Bow() {
+export function Bow() {
   const loop = "M20 20 C 13 9, 4 8, 4 14 C 4 20, 4 26, 4 26 C 4 32, 13 31, 20 20 Z";
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -93,7 +77,7 @@ function Bow() {
   );
 }
 
-function Flower() {
+export function Flower() {
   const angles = [0, 72, 144, 216, 288];
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -111,7 +95,7 @@ function Flower() {
   );
 }
 
-function Heart() {
+export function Heart() {
   const heart =
     "M15.78 10.12C13.15 3.95 3.95 4.6 3.95 12.5c0 7.89 11.83 14.47 11.83 14.47s11.84-6.58 11.84-14.47c0-7.9-9.21-8.55-11.84-2.38Z";
   return (
@@ -122,7 +106,7 @@ function Heart() {
   );
 }
 
-function Star() {
+export function Star() {
   const star = "M20 4 L24.7 15 L36.5 15.6 L27.3 23.4 L30.4 35 L20 28.4 L9.6 35 L12.7 23.4 L3.5 15.6 L15.3 15 Z";
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -154,20 +138,15 @@ export default function ElementDecorations({
   size: number;
   area?: [number, number, number, number];
 }) {
-  const [areaLeft, areaTop, areaRight, areaBottom] = area;
-  const shapeSize = size * SCALE;
+  const shapeSize = size * SCALE_OF_PHOTO;
 
   return (
     <>
       <YarnTexture />
-      {elements.flatMap((name) => {
+      {placeElements(elements, area).flatMap(({ name, index, x, y, rotate }) => {
         const Shape = shapes[name];
         if (!Shape) return [];
-        return (spots[name] ?? []).map(([u, v], index) => {
-          // Turn the spot inside the body area into a spot on the photo.
-          const x = areaLeft + u * (areaRight - areaLeft);
-          const y = areaTop + v * (areaBottom - areaTop);
-          return (
+        return (
           <span
             key={`${name}-${index}`}
             className="build-deco"
@@ -178,13 +157,12 @@ export default function ElementDecorations({
                 shapeSize,
                 shapeSize,
               ),
-              rotate: `${tilts[(index + name.length) % tilts.length]}deg`,
+              rotate: `${rotate}deg`,
             }}
           >
             <Shape />
           </span>
-          );
-        });
+        );
       })}
     </>
   );
