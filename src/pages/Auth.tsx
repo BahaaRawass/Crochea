@@ -76,8 +76,8 @@ function AuthForm({ mode }: AuthPageProps) {
     <section className="contact-page auth-page" aria-labelledby="auth-heading">
       <div className="contact-page__body">
         <div className="contact-photos" aria-hidden="true">
-          <img src="/images/contact/floral-crochet.webp" alt="" />
           <img src="/images/contact/crochet-scarves.webp" alt="" />
+          <img src="/images/categories/bags.webp" alt="" />
         </div>
         <div className="contact-card auth-card">
           <h1 id="auth-heading">{title}</h1>
