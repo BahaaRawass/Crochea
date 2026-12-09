@@ -4,7 +4,6 @@ import Home from "./pages/Home";
 import Customize from "./pages/Customize";
 import Shop from "./pages/Shop";
 import Contact from "./pages/Contact";
-import Whislist from "./pages/Whislist";
 import Cart from "./pages/Cart";
 import ProductDetails from "./pages/ProductDetails";
 import About from "./pages/About";
@@ -12,6 +11,7 @@ import BuildCrochet from "./pages/BuildCrochet";
 import AIPage from "./pages/AIPage";
 import Library from "./pages/Library";
 import AuthPage from "./pages/Auth";
+import Wishlist from "./pages/Wishlist";
 
 const router = createBrowserRouter([
   {
@@ -41,7 +41,7 @@ const router = createBrowserRouter([
       },
       {
         path: "/wishlist",
-        element: <Whislist />,
+        element: <Wishlist />,
       },
       {
         path: "/cart",
