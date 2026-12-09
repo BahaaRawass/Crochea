@@ -1,75 +1,37 @@
-# React + TypeScript + Vite
+# Crochea
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Crochea is a React and Vite storefront with Supabase for catalog data, accounts, saved designs, and AI image generation.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 24 and run `npm ci`. Copy `.env.example` to `.env.local` and fill in the Supabase project URL and publishable key. Run `npm run dev` for development or `npm run build` followed by `npm run preview` to check the production build.
 
-## React Compiler
+## Deploy to Vercel
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Import the Git repository in Vercel and select the directory containing `package.json` as the Root Directory. The repository sets the Vite preset, Node.js 24, `npm run build`, and the `dist` output directory. It also enables direct links and refreshes on client routes such as `/product/<id>` and `/ar/<id>`. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+2. In **Settings → Environment Variables**, add the following values for Production. Add both variables to Preview if you use preview deployments. Both are included in the browser build, so keep service-role keys and Cloudflare credentials in Supabase.
 
-## Expanding the ESLint configuration
+   | Variable | Value |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | Project URL, for example `https://your-project-ref.supabase.co` |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable API key from the same Supabase project |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+3. Deploy, then set **Authentication → URL Configuration → Site URL** in Supabase to the final HTTPS production URL. Signup confirmation uses this URL as its destination. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+4. On the deployed site, open a product link directly and refresh it, load an AR model, confirm a new signup, and generate and reopen an image in AI chat.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Supabase backend
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+If the target Supabase project already has the schema, storage, and function below, reuse that project. For a new backend, link the hosted project and apply the repository migrations using the bundled Supabase CLI.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npx supabase link --project-ref YOUR_PROJECT_REF
+npx supabase db push --remote
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Create the private `chat-images` bucket with an 8 MiB limit and allow `image/jpeg` and `image/png`. The existing [storage setup script](supabase/setup-chat-storage.mjs) can configure and verify it using server credentials in the local shell.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Set `CLOUDFARE_ACCOUNT_ID` and `WORKERS_TOKEN` in the Supabase Edge Function secrets dashboard, then deploy the function. [Supabase function deployment](https://supabase.com/docs/guides/functions/deploy)
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npx supabase functions deploy generate_image
 ```
