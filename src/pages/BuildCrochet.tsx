@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
+import { useProductDetails } from "../hooks/useProductDetails";
+import { usePhotoShape } from "../hooks/usePhotoShape";
+import { yarnLook, yarnTextures } from "../components/yarnLooks";
 import { box, px, text } from "../utils/figmaLayout";
 import ElementDecorations from "../components/ElementDecorations";
 import ShareDialog from "../components/share/ShareDialog";
@@ -10,46 +13,20 @@ import "../styles/figma-page.css";
 import "./BuildCrochet.css";
 
 /*
- * Build Your Own Crochet — three steps, each on its own page:
- *   /build-crochet?step=1  Pick your piece
- *   /build-crochet?step=2  Make it yours (colour, size, yarn, elements)
- *   /build-crochet?step=3  Your crochet (summary + price)
+ * Customize Your Crochet — /build-crochet/:productID
+ *
+ * Opened from the "Customize it" button on a Product Details page, with THAT
+ * product (same photo, same design). Two steps, each on its own page:
+ *   ?step=1  Make it yours (colour, size, yarn, elements)
+ *   ?step=2  Your crochet (summary, price, Add to cart, Share to Library)
  *
  * There is no Figma frame for this page, so it reuses the look of the
  * Studio page (same cards, colours, waves and stripes).
  * Positions are in "Figma pixels" on a 1728px-wide canvas (see figmaLayout.ts).
- *
- * The "customize" button on the Studio page opens this page and
- * sends the colour / size / yarn / elements chosen there, so they are
- * already filled in here.
  */
 
-type Piece = {
-  id: string;
-  name: string;
-  basePrice: number;
-  image: string;
-  /** True for photos that fill the white frame (instead of a cut-out). */
-  fillsFrame?: boolean;
-  /** Where the piece is in its photo, so elements land on it: [left, top, right, bottom]. */
-  area: [number, number, number, number];
-  /** How light the piece looks in its photo (0 = black, 1 = white). Used to recolour it. */
-  lightness: number;
-  /** False when the piece has many colours (like the doll), so it isn't recoloured. */
-  recolor?: boolean;
-};
-
-const pieces: Piece[] = [
-  { id: "bag", name: "Shoulder bag", basePrice: 25, image: "/images/customize/custom-red-bag.webp", area: [0.3, 0.57, 0.74, 0.88], lightness: 0.25 },
-  { id: "cardigan", name: "Cardigan", basePrice: 40, image: "/images/wishlist/wish-jacket.webp", area: [0.3, 0.3, 0.7, 0.85], lightness: 0.85 },
-  { id: "laptop", name: "Laptop bag", basePrice: 22, image: "/images/wishlist/wish-laptop-green.webp", fillsFrame: true, area: [0.25, 0.4, 0.75, 0.72], lightness: 0.45 },
-  { id: "bouquet", name: "Flower bouquet", basePrice: 15, image: "/images/wishlist/wish-lily.webp", area: [0.38, 0.3, 0.62, 0.7], lightness: 0.75 },
-  { id: "doll", name: "Crochet doll", basePrice: 30, image: "/images/about/about-doll.webp", area: [0.38, 0.55, 0.75, 0.85], lightness: 0.35, recolor: false },
-];
-
-// Same colours as the Studio page.
-// lightness: how light each colour is (0 = black, 1 = white).
-const colors = [
+// The brand colours (same as the Studio page), shown after the product's own colours.
+const brandColors = [
   { name: "Cream", value: "#f8f5f4", lightness: 0.96 },
   { name: "Blush", value: "#e49b92", lightness: 0.67 },
   { name: "Rose", value: "#c8706e", lightness: 0.51 },
@@ -75,7 +52,8 @@ const yarns = [
 const elementOptions = ["Geese", "Bows", "Flowers", "Hearts", "Stars"];
 const ELEMENT_PRICE = 2;
 
-const steps = ["Pick your piece", "Make it yours", "Your crochet"];
+const steps = ["Make it yours", "Your crochet"];
+const MAX_SWATCHES = 8;
 
 /** How light a colour is (0 = black, 1 = white), from a code like "#ff8fa6". */
 function lightnessOf(hex: string) {
@@ -89,8 +67,6 @@ function lightnessOf(hex: string) {
 // Left edge of each option pill / element chip in a row.
 const pillLefts = [246, 368, 490, 612];
 const chipLefts = [246, 358, 470, 582, 694];
-// Left edge of each piece card in step 1.
-const pieceLefts = [242, 498, 754, 1010, 1266];
 
 /** What the Studio page sends when you press "customize". */
 type CustomizeChoices = {
@@ -104,9 +80,8 @@ type CustomizeChoices = {
  * The design in progress is kept for this browser tab, so it is still there
  * after logging in (Share / Add to cart need an account) or refreshing.
  */
-const DRAFT_KEY = "crochea:build-draft";
+const draftKey = (productId: number | null) => `crochea:build-draft:${productId ?? "none"}`;
 type Draft = {
-  pieceId: string;
   color: string;
   size: string;
   customSize: string;
@@ -115,13 +90,18 @@ type Draft = {
   notes: string;
 };
 
-function readDraft(): Partial<Draft> {
+function readDraft(productId: number | null): Partial<Draft> {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null");
+    const saved = JSON.parse(sessionStorage.getItem(draftKey(productId)) ?? "null");
     return saved && typeof saved === "object" ? saved : {};
   } catch {
     return {};
   }
+}
+
+function readProductId(value: string | undefined) {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 /** Makes the picture of the design (loaded only when needed). */
@@ -131,18 +111,22 @@ async function capture(...args: Parameters<typeof import("../components/share/ca
 }
 
 export default function BuildCrochet() {
-  useDocumentTitle("Customize Your Crochet");
+  // The product comes from the address: /build-crochet/12
+  const { productID } = useParams();
+  const productId = readProductId(productID);
+  const { Product, Loading } = useProductDetails(productId);
+  useDocumentTitle(Product ? `Customize ${Product.name}` : "Customize Your Crochet");
   const navigate = useNavigate();
   const location = useLocation();
   const fromCustomize = (location.state ?? {}) as CustomizeChoices;
   // Choices sent from the Studio page win; otherwise continue the saved design.
-  const [draft] = useState(() => (location.state ? {} : readDraft()));
+  const [draft] = useState<Partial<Draft>>(() => (location.state ? {} : readDraft(productId)));
   const bag = useShoppingBag();
 
   // Which step is showing comes from the address (?step=2), so the
   // browser's Back button goes to the previous step.
   const [searchParams, setSearchParams] = useSearchParams();
-  const step = Math.min(3, Math.max(1, Number(searchParams.get("step")) || 1));
+  const step = Math.min(2, Math.max(1, Number(searchParams.get("step")) || 1));
   const goToStep = (next: number) => setSearchParams({ step: String(next) });
 
   // Start each step at the top of the page.
@@ -150,9 +134,6 @@ export default function BuildCrochet() {
     window.scrollTo({ top: 0 });
   }, [step]);
 
-  const [pieceId, setPieceId] = useState(
-    pieces.some((item) => item.id === draft.pieceId) ? (draft.pieceId as string) : pieces[0].id,
-  );
   // "" = keep the colour of the photo until a colour circle is clicked.
   const [color, setColor] = useState(fromCustomize.color ?? draft.color ?? "");
   const [size, setSize] = useState(fromCustomize.size || draft.size || "medium");
@@ -167,12 +148,12 @@ export default function BuildCrochet() {
   // Remember the design for this tab.
   useEffect(() => {
     try {
-      const saved: Draft = { pieceId, color, size, customSize, yarn, elements, notes };
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(saved));
+      const saved: Draft = { color, size, customSize, yarn, elements, notes };
+      sessionStorage.setItem(draftKey(productId), JSON.stringify(saved));
     } catch {
       /* Storage can be disabled; the design still works on this page. */
     }
-  }, [pieceId, color, size, customSize, yarn, elements, notes]);
+  }, [productId, color, size, customSize, yarn, elements, notes]);
 
   // Share to the Library: the picture is made first, then the pop-up opens with it.
   const [share, setShare] = useState<{ blob: Blob; url: string } | null>(null);
@@ -180,7 +161,29 @@ export default function BuildCrochet() {
   const [busy, setBusy] = useState<"" | "share" | "cart">("");
   const [problem, setProblem] = useState("");
 
-  const piece = pieces.find((item) => item.id === pieceId) ?? pieces[0];
+  // The product being customized: its own photo, name and price.
+  // Where the piece is in the photo and how light it is are read from the photo.
+  const photo = Product?.images[0] ?? "";
+  const shape = usePhotoShape(photo);
+  const piece = {
+    name: Product?.name ?? "",
+    basePrice: Product?.price ?? null,
+    image: photo,
+    fillsFrame: !shape.cutout,
+    area: shape.area,
+    outline: shape.outline,
+    lightness: shape.lightness,
+  };
+
+  // Colour circles: the product's own colours first, then the brand colours.
+  const colors = [
+    ...(Product?.colors ?? []).map((item) => ({ name: item.name, value: item.hex })),
+    ...brandColors,
+  ]
+    .filter((item, index, all) => all.findIndex((other) => other.value.toLowerCase() === item.value.toLowerCase()) === index)
+    .slice(0, MAX_SWATCHES)
+    .map((item) => ({ ...item, lightness: lightnessOf(item.value) }));
+
   // The colour is either one of the circles (its name) or any colour picked
   // with the colour wheel (a code like "#3fa7d6").
   const isCustomColor = color.startsWith("#");
@@ -193,25 +196,23 @@ export default function BuildCrochet() {
   const sizeFactor = sizes.find((item) => item.name === size)?.factor ?? 1;
   const sizeLabel = size === "custom" ? customSize.trim() || "custom (not typed yet)" : size;
   const yarnExtra = yarns.find((item) => item.name === yarn)?.extra ?? 0;
-  const price = Math.round(
-    piece.basePrice * sizeFactor + yarnExtra + elements.length * ELEMENT_PRICE,
-  );
+  const basePrice = piece.basePrice ?? 0;
+  // Products without a price ("Price on request") can be designed but not added to the cart.
+  const price =
+    piece.basePrice === null
+      ? null
+      : Math.round(basePrice * sizeFactor + yarnExtra + elements.length * ELEMENT_PRICE);
   // How the price is made, shown under the preview so nobody has to add it up.
-  const sizeExtra = Math.round(piece.basePrice * sizeFactor) - piece.basePrice;
-  const priceParts = [
-    `${piece.name} ${piece.basePrice}$`,
+  const sizeExtra = Math.round(basePrice * sizeFactor) - basePrice;
+  const priceParts = piece.basePrice === null ? ["Price on request"] : [
+    `${piece.name} ${basePrice}$`,
     sizeExtra && `size ${sizeExtra > 0 ? "+" : "−"}${Math.abs(sizeExtra)}$`,
     yarnExtra && `${yarn} +${yarnExtra}$`,
     elements.length > 0 && `${elements.length} element${elements.length > 1 ? "s" : ""} +${elements.length * ELEMENT_PRICE}$`,
   ].filter(Boolean);
 
-  // A bag with geese has its own photo (the one from the Studio page),
-  // so the geese are not drawn on top of it.
-  const hasGoosePhoto = piece.id === "bag" && elements.includes("Geese");
-  const previewImage = hasGoosePhoto ? "/images/customize/custom-goose-bag.webp" : piece.image;
-  const drawnElements = hasGoosePhoto
-    ? elements.filter((name) => name !== "Geese")
-    : elements;
+  // The chosen yarn changes how the piece looks (shine, fuzz, texture…).
+  const look = yarnLook(yarn);
 
   const toggleElement = (name: string) =>
     setElements((current) =>
@@ -221,7 +222,6 @@ export default function BuildCrochet() {
     );
 
   const startOver = () => {
-    setPieceId(pieces[0].id);
     setColor("");
     setSize("medium");
     setCustomSize("");
@@ -235,16 +235,18 @@ export default function BuildCrochet() {
 
   /** What is drawn in the preview, for the picture. */
   const designToCapture = {
-    image: previewImage,
-    fillsFrame: Boolean(piece.fillsFrame),
-    colorValue: chosenColor && piece.recolor !== false ? chosenColor.value : undefined,
+    image: piece.image,
+    fillsFrame: piece.fillsFrame,
+    colorValue: chosenColor ? chosenColor.value : undefined,
     brightness: chosenColor
       ? piece.fillsFrame
         ? Math.max(1, Math.min(4, Math.max(0.3, chosenColor.lightness / piece.lightness)))
         : Math.min(4, Math.max(0.3, chosenColor.lightness / piece.lightness))
       : 1,
-    elements: drawnElements,
+    elements,
     area: piece.area,
+    outline: piece.outline,
+    yarn,
   };
 
   async function openShare() {
@@ -265,6 +267,7 @@ export default function BuildCrochet() {
   }
 
   async function addToCart() {
+    if (price === null) return;
     if (!bag.requireLogin("Log in to add your crochet to the cart.")) return;
     setBusy("cart");
     setProblem("");
@@ -292,7 +295,7 @@ export default function BuildCrochet() {
   }
 
   // Height of each step's canvas (the part above the footer), in Figma pixels.
-  const canvasHeight = [1160, 1400, 1300][step - 1];
+  const canvasHeight = [1400, 1300][step - 1];
 
   /*
    * Recolouring the photo, in two layers:
@@ -301,14 +304,30 @@ export default function BuildCrochet() {
    *     which keeps the yarn's texture and shadows but changes its colour.
    * For cut-out photos the colour layer is masked to the piece's shape.
    */
-  const recolor = Boolean(chosenColor) && piece.recolor !== false;
+  const recolor = Boolean(chosenColor);
   let brightness = chosenColor
     ? Math.min(4, Math.max(0.3, chosenColor.lightness / piece.lightness))
     : 1;
   // Photos with a white background: never darken them, or the background goes grey.
   if (piece.fillsFrame) brightness = Math.max(1, brightness);
 
-  /** The piece photo (recoloured) with the chosen elements drawn on top. */
+  // Cut-outs: overlays (colour, shine, texture) are painted only where the piece is.
+  const pieceMask = piece.fillsFrame
+    ? {}
+    : { maskImage: `url(${piece.image})`, WebkitMaskImage: `url(${piece.image})` };
+  const photoFilter = [recolor ? `grayscale(1) brightness(${brightness})` : "", look.filter]
+    .filter(Boolean)
+    .join(" ");
+
+  /**
+   * The product photo with the chosen colour, yarn and elements:
+   *  - fuzz:    a blurred copy behind the piece (soft halo, like wool)
+   *  - photo:   recoloured + the yarn's filter (brighter, softer, more contrast…)
+   *  - tint:    the chosen colour
+   *  - texture: the yarn's surface (fine stitches, fluffy fibres, velvet)
+   *  - sheen:   a band of light for shiny yarns (bamboo, acrylic…)
+   *  - speckle: flecks of other colours (mixed yarn)
+   */
   const preview = (left: number, top: number, sizePx: number) => (
     <>
       <div
@@ -319,30 +338,86 @@ export default function BuildCrochet() {
             : box(left, top, sizePx, sizePx)
         }
       >
-        <img
-          src={previewImage}
-          alt={`${piece.name}${recolor ? ` in ${colorLabel}` : ""}`}
-          style={recolor ? { filter: `grayscale(1) brightness(${brightness})` } : undefined}
-        />
-        {recolor && (
-          <span
-            className="build-photo__tint"
+        {look.fuzz > 0 && !piece.fillsFrame && (
+          <img
+            className="build-photo__fuzz"
+            src={piece.image}
+            alt=""
             style={{
-              background: colorValue,
-              // Cut-outs: paint the colour only where the piece is.
-              ...(piece.fillsFrame
-                ? {}
-                : { maskImage: `url(${previewImage})`, WebkitMaskImage: `url(${previewImage})` }),
+              filter: `${photoFilter} blur(${2 + look.fuzz * 3}px)`,
+              opacity: 0.35 + look.fuzz * 0.35,
             }}
           />
         )}
+        <img
+          src={piece.image}
+          alt={`${piece.name}${recolor ? ` in ${colorLabel}` : ""}, ${yarn}`}
+          style={photoFilter ? { filter: photoFilter } : undefined}
+        />
+        {recolor && (
+          <span className="build-photo__layer build-photo__tint" style={{ background: colorValue, ...pieceMask }} />
+        )}
+        <span
+          className="build-photo__layer build-photo__texture"
+          style={{
+            backgroundImage: yarnTextures[look.texture],
+            opacity: look.texture === "fine" ? 0.18 : 0.3 + look.fuzz * 0.2,
+            ...pieceMask,
+          }}
+        />
+        {look.sheen > 0 && (
+          <span className="build-photo__layer build-photo__sheen" style={{ opacity: look.sheen, ...pieceMask }} />
+        )}
+        {look.speckle && (
+          <span
+            className="build-photo__layer build-photo__speckle"
+            style={{ backgroundImage: yarnTextures.speckle, ...pieceMask }}
+          />
+        )}
       </div>
-      <ElementDecorations elements={drawnElements} left={left} top={top} size={sizePx} area={piece.area} />
+      <ElementDecorations
+        elements={elements}
+        left={left}
+        top={top}
+        size={sizePx}
+        area={piece.area}
+        outline={piece.outline}
+      />
     </>
   );
 
+  // No product (opened without one, or it doesn't exist): point to the shop.
+  if (!Product && !Loading) {
+    return (
+      <div className="figma-page build">
+        <div className="figma-canvas build__canvas" style={{ height: px(1100) }}>
+          <div className="build__light" style={box(0, 61, 1728, 1039)} />
+          <h1 className="build__heading">
+            <span className="build__kicker" style={box(0, 172, 1728)}>Customize Your Own</span>
+            <span className="build__big-title" style={box(0, 192, 1728)}>Crochet</span>
+          </h1>
+          <div className="build__card build__card--pink" style={box(364, 460, 1000, 420)} />
+          <div className="build__card-inner build__card-inner--white build__message" style={box(405, 501, 918, 338)}>
+            <div className="figma-flow build__message-body">
+              <h2 style={{ fontSize: px(40) }}>Pick a piece to customize</h2>
+              <p style={{ fontSize: px(22) }}>
+                {productId === null
+                  ? "Open any product in the shop and press “Customize it” to make it yours."
+                  : "We couldn't find this product. Have a look at the rest of the shop."}
+              </p>
+              <Link className="figma-pill" to="/shop" style={{ fontSize: px(22.4), padding: `${px(12)} ${px(40)}` }}>
+                Go to the shop
+              </Link>
+            </div>
+          </div>
+          <img className="figma-wave" style={box(-60, 1079, 2080)} src="/images/customize/wave-band.svg" alt="" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="figma-page build">
+    <div className="figma-page build" aria-busy={Loading}>
       <div className="figma-canvas build__canvas" style={{ height: px(canvasHeight) }}>
         {/* Light-pink page background */}
         <div className="build__light" style={box(0, 61, 1728, canvasHeight - 61)} />
@@ -357,12 +432,24 @@ export default function BuildCrochet() {
           </span>
         </h1>
 
-        {/* Step indicator: 1 — 2 — 3 */}
+        {/* Which product is being customized, and the way back to it */}
+        <p className="build__product-line" style={text(0, 126, 20, 1728)}>
+          {Product ? (
+            <>
+              Customizing <b>{Product.name}</b> ·{" "}
+              <Link to={`/product/${Product.id}`}>← Back to the product</Link>
+            </>
+          ) : (
+            "Loading your piece…"
+          )}
+        </p>
+
+        {/* Step indicator: 1 — 2 */}
         <ol className="build__steps" aria-label="Steps">
           {steps.map((name, index) => {
             const number = index + 1;
             return (
-              <li key={name} style={box(454 + index * 280, 380, 260, 44)}>
+              <li key={name} style={box(594 + index * 280, 392, 260, 44)}>
                 <button
                   type="button"
                   className="build__step"
@@ -378,68 +465,8 @@ export default function BuildCrochet() {
           })}
         </ol>
 
-        {/* Step 1 — Pick your piece ------------------------------------ */}
+        {/* Step 1 — Make it yours (customization) ----------------------- */}
         {step === 1 && (
-          <section aria-labelledby="step-piece">
-            <div className="build__card build__card--pink" style={box(122, 460, 1487, 520)} />
-            <div className="build__card-inner build__card-inner--white" style={box(163, 501, 1405, 438)} />
-
-            <img style={box(225, 551, 26, 26)} src="/images/customize/sparkle-large.svg" alt="" />
-            <img style={box(243.8, 545.6, 14.5, 14.5)} src="/images/customize/sparkle-small.svg" alt="" />
-            <h2 id="step-piece" className="build__section-title build__pink-text" style={text(264.7, 535, 42)}>
-              Pick your piece
-            </h2>
-            <p style={text(225, 591, 21.44)}>
-              Start with the piece you dream of — we stitch it just for you.
-            </p>
-
-            {pieces.map((item, index) => {
-              const selected = item.id === pieceId;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="build-piece"
-                  style={box(pieceLefts[index], 644, 220, 260)}
-                  aria-pressed={selected}
-                  onClick={() => setPieceId(item.id)}
-                >
-                  <span className="build-piece__back" style={box(0, 0, 220, 260)} />
-                  <span className="build-piece__frame" style={box(6, 6, 208, 190)} />
-                  <img
-                    className={item.fillsFrame ? "build-piece__photo--frame" : undefined}
-                    style={item.fillsFrame ? box(6, 6, 208, 190) : box(30, 14, 160, 174)}
-                    src={item.image}
-                    alt=""
-                  />
-                  <span className="build-piece__name" style={{ ...box(0, 202, 220), fontSize: px(22) }}>
-                    {item.name}
-                  </span>
-                  <span className="build-piece__price" style={{ ...box(0, 230, 220), fontSize: px(17) }}>
-                    from {item.basePrice}$
-                  </span>
-                  {selected && (
-                    <span className="build-piece__check" style={{ ...box(176, 14, 32, 32), fontSize: px(20) }}>
-                      ✓
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              className="figma-pill"
-              style={{ ...box(729, 1030, 270, 52), fontSize: px(22.4) }}
-              onClick={() => goToStep(2)}
-            >
-              Next: Make it yours →
-            </button>
-          </section>
-        )}
-
-        {/* Step 2 — Make it yours (customization) ----------------------- */}
-        {step === 2 && (
           <section aria-labelledby="step-style">
             <div className="build__pink" style={box(0, 470, 1728, 850)} />
             <img className="figma-wave" style={box(-39, 443, 2080)} src="/images/customize/wave-band.svg" alt="" />
@@ -454,7 +481,7 @@ export default function BuildCrochet() {
             </h2>
             <p style={text(244, 654, 21.44)}>Choose the colour, size, yarn and little details.</p>
 
-            <fieldset>
+            <fieldset disabled={!Product}>
               <legend className="build__option-title" style={text(246, 693, 20)}>
                 Color
               </legend>
@@ -465,6 +492,7 @@ export default function BuildCrochet() {
                   className="build__swatch"
                   style={{ ...box(246 + index * 39.5, 722, 31, 31), background: option.value }}
                   aria-label={option.name}
+                  title={option.name}
                   aria-pressed={color === option.name}
                   onClick={() => setColor(option.name)}
                 />
@@ -472,7 +500,7 @@ export default function BuildCrochet() {
               {/* Colour wheel: opens the browser's colour picker, any colour */}
               <label
                 className="build__wheel"
-                style={box(246 + 5 * 39.5, 722, 31, 31)}
+                style={box(246 + colors.length * 39.5, 722, 31, 31)}
                 data-active={isCustomColor}
                 title="Pick any colour"
               >
@@ -485,14 +513,17 @@ export default function BuildCrochet() {
                 />
               </label>
               {isCustomColor && (
-                <span className="build__custom-color" style={{ ...box(492, 727), fontSize: px(17) }}>
+                <span
+                  className="build__custom-color"
+                  style={{ ...box(246 + (colors.length + 1) * 39.5 + 6, 727), fontSize: px(17) }}
+                >
                   <span className="build__custom-dot" style={{ background: color }} />
                   {color}
                 </span>
               )}
             </fieldset>
 
-            <fieldset>
+            <fieldset disabled={!Product}>
               <legend className="build__option-title" style={text(245, 763, 20)}>
                 Size
               </legend>
@@ -523,9 +554,10 @@ export default function BuildCrochet() {
               />
             </fieldset>
 
-            <fieldset>
+            <fieldset disabled={!Product}>
               <legend className="build__option-title" style={text(245, 833, 20)}>
-                Type of yarn
+                Type of yarn{" "}
+                <span className="build__hint build__yarn-look" aria-live="polite">— {look.description}</span>
               </legend>
               {yarns.map((option, index) => (
                 <button
@@ -543,7 +575,7 @@ export default function BuildCrochet() {
               ))}
             </fieldset>
 
-            <fieldset>
+            <fieldset disabled={!Product}>
               <legend className="build__option-title" style={text(245, 950, 20)}>
                 Add elements <span className="build__hint">(+{ELEMENT_PRICE}$ each)</span>
               </legend>
@@ -575,7 +607,7 @@ export default function BuildCrochet() {
 
             {/* Live preview with the chosen elements */}
             <div className="build__preview" style={box(874, 628, 628, 455)} />
-            {preview(1028, 658, 320)}
+            {Product && preview(1028, 658, 320)}
             <p className="build__preview-caption" style={text(874, 1010, 22, 628)}>
               <span className="build__preview-dot" style={{ background: colorValue }} />
               {piece.name} · {isCustomColor ? "Custom colour" : colorLabel} · {sizeLabel} · {yarn}
@@ -587,30 +619,31 @@ export default function BuildCrochet() {
             {/* Live price: changes as soon as an option is picked */}
             <p className="build__total" style={{ ...box(1312, 648, 170, 56), fontSize: px(26) }} aria-live="polite">
               <span className="build__total-label" style={{ fontSize: px(15) }}>Total</span>
-              <span key={price} className="build__total-value">{price}$</span>
+              <span key={price ?? "none"} className="build__total-value">{price === null ? "—" : `${price}$`}</span>
             </p>
 
             <button
               type="button"
               className="figma-pill build__outline-pink"
               style={{ ...box(874, 1110, 300, 52), fontSize: px(22.4) }}
-              onClick={() => goToStep(1)}
+              onClick={() => navigate(Product ? `/product/${Product.id}` : "/shop")}
             >
-              ← Back
+              ← Back to the product
             </button>
             <button
               type="button"
               className="figma-pill"
               style={{ ...box(1202, 1110, 300, 52), fontSize: px(22.4) }}
-              onClick={() => goToStep(3)}
+              onClick={() => goToStep(2)}
+              disabled={!Product}
             >
               Next: Your crochet →
             </button>
           </section>
         )}
 
-        {/* Step 3 — Your crochet (summary) ------------------------------ */}
-        {step === 3 && (
+        {/* Step 2 — Your crochet (summary) ------------------------------ */}
+        {step === 2 && (
           <section aria-labelledby="step-summary">
             {[0, 165, 330, 495, 660, 825, 990, 1155, 1320, 1485, 1650].map((left) => (
               <div key={left} className="build__stripe" style={box(left, 470, 98, 760)} />
@@ -626,7 +659,7 @@ export default function BuildCrochet() {
             </h2>
 
             {/* Small preview of the piece */}
-            {preview(600, 690, 190)}
+            {Product && preview(600, 690, 190)}
 
             <dl className="figma-flow build__summary" style={{ ...box(246, 700, 340), fontSize: px(21.44) }}>
               <div><dt>Piece</dt><dd>{piece.name}</dd></div>
@@ -666,7 +699,7 @@ export default function BuildCrochet() {
               Estimated price
             </p>
             <p className="build__price" style={text(873, 700, 130, 628)} aria-live="polite">
-              {price}$
+              {price === null ? "—" : `${price}$`}
             </p>
             <p className="build__price-note" style={text(873, 880, 17, 628)}>
               Handmade to order · final price confirmed by Crochea
@@ -674,33 +707,35 @@ export default function BuildCrochet() {
             <button
               type="button"
               className="figma-pill build__white-pill"
-              style={{ ...box(939, 940, 240, 50), fontSize: px(22.4) }}
+              style={{ ...box(Product?.model_url ? 939 : 1067, 940, 240, 50), fontSize: px(22.4) }}
               onClick={addToCart}
-              disabled={busy !== ""}
+              disabled={busy !== "" || price === null}
             >
               {busy === "cart" ? "Adding…" : "Add to cart"}
             </button>
-            <button
-              type="button"
-              className="figma-pill build__outline-pill"
-              style={{ ...box(1199, 940, 240, 50), fontSize: px(22.4) }}
-              onClick={() => navigate("/ar", { state: { order } })}
-            >
-              See it in your space
-            </button>
+            {Product?.model_url && (
+              <button
+                type="button"
+                className="figma-pill build__outline-pill"
+                style={{ ...box(1199, 940, 240, 50), fontSize: px(22.4) }}
+                onClick={() => navigate(`/ar/${Product.id}`, { state: { order } })}
+              >
+                See it in your space
+              </button>
+            )}
 
             <button
               type="button"
               className="figma-pill build__outline-pink"
               style={{ ...box(734, 1170, 260, 52), fontSize: px(22.4) }}
-              onClick={() => goToStep(2)}
+              onClick={() => goToStep(1)}
             >
               ← Back
             </button>
           </section>
         )}
 
-        {share && (
+        {share && Product && (
           <ShareDialog
             open={shareOpen}
             onClose={() => setShareOpen(false)}
@@ -709,6 +744,7 @@ export default function BuildCrochet() {
             defaultTitle={`${colorLabel === "Original colour" ? "" : `${isCustomColor ? "Custom-colour" : colorLabel} `}${piece.name.toLowerCase()}`.replace(/^./, (letter) => letter.toUpperCase())}
             details={{
               kind: "custom",
+              productId: Product.id,
               colors: chosenColor ? [{ name: isCustomColor ? "Custom colour" : chosenColor.name, hex: chosenColor.value }] : [],
               size: sizeLabel,
               yarn,

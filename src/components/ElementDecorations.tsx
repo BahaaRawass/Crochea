@@ -1,14 +1,15 @@
 import type { JSX } from "react";
 import { box } from "../utils/figmaLayout";
-import { ELEMENT_SCALE as SCALE_OF_PHOTO, placeElements } from "./elementPlacement";
+import { placeElements } from "./elementPlacement";
+import type { PieceOutline } from "../hooks/usePhotoShape";
 
 /*
  * Draws the chosen crochet elements (geese, bows, flowers, hearts, stars)
  * on top of a product photo, so the preview changes when you pick them.
  * left / top / size = the photo's square, in Figma pixels.
- * area = the part of the photo where the piece itself is (so the patches
- *        land on the bag / cardigan, not on the background), as shares of
- *        the square: [left, top, right, bottom].
+ * outline = the piece's outline, read from its photo: the patches are
+ *           placed inside it and sized to the piece (see elementPlacement.ts).
+ * area = the box around the piece, used until the outline is known.
  *
  * To look like crocheted patches sewn onto the piece (not stickers), each
  * shape gets:
@@ -131,21 +132,22 @@ export default function ElementDecorations({
   top,
   size,
   area = [0.3, 0.45, 0.7, 0.85],
+  outline = null,
 }: {
   elements: string[];
   left: number;
   top: number;
   size: number;
   area?: [number, number, number, number];
+  outline?: PieceOutline | null;
 }) {
-  const shapeSize = size * SCALE_OF_PHOTO;
-
   return (
     <>
       <YarnTexture />
-      {placeElements(elements, area).flatMap(({ name, index, x, y, rotate }) => {
+      {placeElements(elements, area, outline).flatMap(({ name, index, x, y, rotate, size: share }) => {
         const Shape = shapes[name];
         if (!Shape) return [];
+        const shapeSize = size * share;
         return (
           <span
             key={`${name}-${index}`}

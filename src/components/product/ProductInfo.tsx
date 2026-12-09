@@ -123,7 +123,7 @@ export default function ProductInfo({ product }: { product: ProductDetails }) {
       {product.customizable && (
         <p className="product-custom">
           Want other colours or your name on it?{" "}
-          <Link to="/build-crochet">Customize it →</Link>
+          <Link to={`/build-crochet/${product.id}`}>Customize it →</Link>
         </p>
       )}
     </div>

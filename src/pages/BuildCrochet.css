@@ -521,3 +521,95 @@
 @media (prefers-reduced-motion: reduce) {
   .build__total-value { animation: none; }
 }
+
+/* ---- Customizing a product from its page ---- */
+.build__product-line {
+  text-align: center;
+  color: #57273a;
+}
+
+.build__product-line b,
+.build__product-line a {
+  position: static;
+  color: var(--pink);
+}
+
+.build__product-line a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.build__message {
+  display: grid;
+  place-items: center;
+}
+
+.build__message-body {
+  display: grid;
+  justify-items: center;
+  gap: calc(22 * var(--u));
+  text-align: center;
+  padding: 0 calc(60 * var(--u));
+}
+
+.build__message-body h2 {
+  font-family: "Agbalumo", cursive;
+  color: var(--pink);
+}
+
+/* ---- Yarn look on the preview ---- */
+.build__yarn-look {
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+/* Extra layers on the photo: same size as the photo. */
+.build-photo__layer,
+.build-photo .build-photo__fuzz {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+}
+
+/* Soft halo behind fuzzy yarns (wool, merino…). */
+.build-photo .build-photo__fuzz {
+  object-fit: contain;
+  transform: scale(1.03);
+}
+
+.build-photo--frame .build-photo__layer {
+  mask: none;
+  -webkit-mask: none;
+}
+
+.build-photo__texture {
+  background-size: calc(120 * var(--u));
+  mix-blend-mode: overlay;
+}
+
+/* Shiny yarns: a soft band of light across the piece. */
+.build-photo__sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgb(255 255 255 / 30%) 40%,
+    rgb(255 255 255 / 70%) 47%,
+    rgb(255 255 255 / 30%) 54%,
+    transparent 66%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Mixed yarn: little flecks of other colours. */
+.build-photo__speckle {
+  background-size: calc(320 * var(--u));
+  opacity: 0.6;
+  mix-blend-mode: multiply;
+}

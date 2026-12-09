@@ -63,7 +63,8 @@ const router = createBrowserRouter([
         HydrateFallback: () => <div style={{ minHeight: "100vh", background: "#fec8d5" }} aria-busy="true" />,
       },
       {
-        path: "/build-crochet",
+        // Customize one product, opened from its Product Details page: /build-crochet/12
+        path: "/build-crochet/:productID?",
         element: <BuildCrochet />,
       },
       {
