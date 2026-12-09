@@ -1,13 +1,16 @@
 import { createElement, type JSX } from "react";
-import { ELEMENT_SCALE, placeElements } from "../elementPlacement";
+import { placeElements } from "../elementPlacement";
+import type { PieceOutline } from "../../hooks/usePhotoShape";
 import { Bow, Flower, Goose, Heart, Star, YarnTexture } from "../ElementDecorations";
+import { yarnLook, yarnTextures } from "../yarnLooks";
 
 /*
  * Turns a "Build Your Own Crochet" preview into a picture (WebP, or PNG on
  * browsers without WebP), the same way the page draws it:
  *  1. the photo, turned grey and made lighter/darker for the chosen colour,
  *  2. the colour painted on top with the "color" blend (cut-outs: only on the piece),
- *  3. the crochet patches (geese, bows…) on their spots.
+ *  3. the look of the chosen yarn (filter, texture, shine, flecks),
+ *  4. the crochet patches (geese, bows…) on their spots.
  */
 
 export type DesignToCapture = {
@@ -19,6 +22,10 @@ export type DesignToCapture = {
   brightness: number;
   elements: string[];
   area: [number, number, number, number];
+  /** The piece's outline (from its photo), so the patches sit on the piece like in the preview. */
+  outline?: PieceOutline | null;
+  /** The chosen yarn (changes the look: shine, fuzz, texture…). */
+  yarn?: string;
 };
 
 const SIZE = 720;
@@ -100,7 +107,12 @@ export async function captureDesign(design: DesignToCapture): Promise<Blob> {
     base.context.roundRect(area.x, area.y, area.w, area.h, FRAME.radius * SIZE);
     base.context.clip();
   }
+  const look = yarnLook(design.yarn ?? "cotton");
+  // The yarn's filter (not every browser can filter a canvas; then it is skipped).
+  const yarnFilter = look.filter.replace(/blur\([^)]*\)/g, "").trim();
+  if (yarnFilter && "filter" in base.context) base.context.filter = yarnFilter;
   base.context.drawImage(photo, placed.x, placed.y, placed.w, placed.h);
+  if ("filter" in base.context) base.context.filter = "none";
 
   // 2. The new colour.
   if (design.colorValue) {
@@ -121,14 +133,17 @@ export async function captureDesign(design: DesignToCapture): Promise<Blob> {
     base.context.globalCompositeOperation = "source-over";
   }
 
-  // 3. The patches, tilted a little like in the preview.
-  const spots = placeElements(design.elements, design.area);
+  // 3. The yarn: texture, shine and coloured flecks, only where the piece is.
+  await paintYarn(base, look, { x: placed.x, y: placed.y, w: placed.w, h: placed.h }, design.fillsFrame ? null : photo);
+
+  // 4. The patches, tilted a little like in the preview.
+  const spots = placeElements(design.elements, design.area, design.outline);
   if (spots.length) {
     const patches = await patchImages(spots.map((spot) => spot.name));
     const result = canvas(width, height);
     result.context.drawImage(base.element, 0, 0);
-    const patchSize = SIZE * ELEMENT_SCALE;
     for (const spot of spots) {
+      const patchSize = SIZE * spot.size;
       const patch = patches[spot.name];
       if (!patch) continue;
       result.context.save();
@@ -143,6 +158,50 @@ export async function captureDesign(design: DesignToCapture): Promise<Blob> {
     return toBlob(result.element);
   }
   return toBlob(base.element);
+}
+
+/** Paints the yarn's texture, shine and flecks onto the picture (only on the piece). */
+async function paintYarn(
+  base: { element: HTMLCanvasElement; context: CanvasRenderingContext2D },
+  look: ReturnType<typeof yarnLook>,
+  placed: { x: number; y: number; w: number; h: number },
+  cutout: HTMLImageElement | null,
+) {
+  const width = base.element.width;
+  const height = base.element.height;
+  const layer = canvas(width, height);
+  const textureUrl = (css: string) => css.slice(5, -2); // url("…") -> …
+
+  const texture = await loadImage(textureUrl(yarnTextures[look.texture]));
+  layer.context.globalAlpha = look.texture === "fine" ? 0.18 : 0.3 + look.fuzz * 0.2;
+  layer.context.fillStyle = layer.context.createPattern(texture, "repeat") ?? "transparent";
+  layer.context.fillRect(0, 0, width, height);
+  layer.context.globalAlpha = 1;
+
+  if (look.sheen > 0) {
+    const shine = layer.context.createLinearGradient(width * 0.1, 0, width * 0.9, height);
+    shine.addColorStop(0.3, "rgb(255 255 255 / 0%)");
+    shine.addColorStop(0.47, `rgb(255 255 255 / ${Math.round(look.sheen * 70)}%)`);
+    shine.addColorStop(0.62, "rgb(255 255 255 / 0%)");
+    layer.context.fillStyle = shine;
+    layer.context.fillRect(0, 0, width, height);
+  }
+  if (look.speckle) {
+    const flecks = await loadImage(textureUrl(yarnTextures.speckle));
+    layer.context.globalAlpha = 0.5;
+    layer.context.fillStyle = layer.context.createPattern(flecks, "repeat") ?? "transparent";
+    layer.context.fillRect(0, 0, width, height);
+    layer.context.globalAlpha = 1;
+  }
+
+  // Keep the layer only where the piece is (cut-outs) or where the photo is (framed photos).
+  layer.context.globalCompositeOperation = "destination-in";
+  if (cutout) layer.context.drawImage(cutout, placed.x, placed.y, placed.w, placed.h);
+  else layer.context.drawImage(base.element, 0, 0);
+
+  base.context.globalCompositeOperation = "soft-light";
+  base.context.drawImage(layer.element, 0, 0);
+  base.context.globalCompositeOperation = "source-over";
 }
 
 function toBlob(element: HTMLCanvasElement) {
