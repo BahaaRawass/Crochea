@@ -5,7 +5,7 @@
 
 .shop {
   --pink: #ff8fa6;
-  --pink-soft: #fec8d5;
+  --pink-soft: var(--page-blush);
   container-type: inline-size;
   overflow-x: clip;
   font-family: "Inter", Arial, sans-serif;

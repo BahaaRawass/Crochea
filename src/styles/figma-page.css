@@ -16,7 +16,7 @@
 
 .figma-page {
   --pink: #ff8fa6;
-  --pink-light: #fec8d5;
+  --pink-light: var(--page-blush);
   container-type: inline-size;
   overflow-x: clip;
   font-family: "Inter", Arial, sans-serif;

@@ -598,7 +598,7 @@
     height: auto !important;
     margin-top: 0;
     padding: 28px 16px 40px;
-    background: #fec8d5;
+    background: var(--page-blush);
   }
 
   .ar-page__shapes {

@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+:root {
+  --page-blush: #fec8d5;
+  --mobile-header-wave-height: 74px;
+}
+
 @font-face {
   font-family: "Inter";
   src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
@@ -170,7 +175,7 @@
     background-image:
       url("/images/wave.svg"), linear-gradient(#ff8fa6, #ff8fa6);
     background-size:
-      max(100%, 820px) 74px,
+      max(100%, 820px) var(--mobile-header-wave-height),
       100% calc(100% - 40px);
     background-position:
       center bottom,
@@ -239,6 +244,35 @@
   .crochea-header__nav {
     justify-content: center;
     column-gap: 16px;
+  }
+}
+
+.crochea-main {
+  position: relative;
+  --page-backdrop-reach: 1px;
+  --header-wave-height: calc(100vw * 118 / 1728);
+}
+
+/* Extend the page backdrop behind the scallops so it scrolls with the content. */
+.crochea-main::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - var(--page-backdrop-reach));
+  height: calc(var(--header-wave-height) + var(--page-backdrop-reach));
+  background: var(--page-top-backdrop, none);
+  pointer-events: none;
+}
+
+@media (width < 1024px) {
+  .crochea-main {
+    --header-wave-height: var(--mobile-header-wave-height);
+  }
+
+  .crochea-main:has(> .page-enter > :is(.about, .customize, .build, .wishlist, .library, .product-page, .ar-page)) {
+    --page-top-backdrop: var(--page-blush);
+    /* The first pink band starts up to 61 Figma pixels below the canvas top. */
+    --page-backdrop-reach: calc(100vw * 61 / 1728 + 1px);
   }
 }
 
@@ -988,28 +1022,14 @@
   }
 }
 
-#root:has(.contact-page) {
+.crochea-main:has(> .page-enter > .contact-page) {
   --contact-stripes: repeating-linear-gradient(
       to right,
-      #fec8d5 0 5.67vw,
+      var(--page-blush) 0 5.67vw,
       white 5.67vw 9.55vw
     ) -0.35vw
     0 / 100vw 100%;
-}
-
-main:has(> .page-enter > .contact-page) {
-  position: relative;
-}
-
-/* Extend the page backdrop behind the scallops so it scrolls with the content. */
-main:has(> .page-enter > .contact-page)::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(100% - 1px);
-  height: max(74px, calc(100vw * 118 / 1728));
-  background: var(--contact-stripes);
-  pointer-events: none;
+  --page-top-backdrop: var(--contact-stripes);
 }
 
 .contact-page {

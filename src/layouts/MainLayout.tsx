@@ -15,7 +15,7 @@ export default function MainLayout() {
     <>
       <Header />
 
-      <main className="min-h-screen flex flex-col">
+      <main className="crochea-main min-h-screen flex flex-col">
         {/* A new page gently floats in (filters on the same page do not replay it). */}
         <div key={pathname} className="page-enter">
           <Outlet context={bag} />
