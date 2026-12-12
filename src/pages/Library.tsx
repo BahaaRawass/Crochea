@@ -136,7 +136,7 @@ export default function Library() {
             <li>Give it a title: it appears here</li>
           </ol>
           <div className="library-cta__buttons" style={box(110, 480)}>
-            <Link to="/creative design" className="library-button library-button--solid">
+            <Link to="/creative-design" className="library-button library-button--solid">
               ✦ Creative Design Studio
             </Link>
             <Link to="/studio" className="library-button">

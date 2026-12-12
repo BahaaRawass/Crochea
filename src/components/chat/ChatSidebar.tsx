@@ -1,5 +1,6 @@
-import { useRef, useSyncExternalStore } from "react";
-import { MessageCircle, PanelLeft, Plus, X } from "lucide-react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { Ellipsis, MessageCircle, PanelLeft, Plus, X } from "lucide-react";
+import ChatOptions from "./ChatOptions";
 import { useChatImages } from "../../hooks/useChatImages";
 import type { Conversation } from "../../services/chat";
 
@@ -31,10 +32,12 @@ type SidebarProps = {
   error: string;
   onRetry: () => void;
   onSelect: (id?: string) => void;
+  onChanged: (id: string, title?: string) => void;
 };
 
-export default function ChatSidebar({ list, chat, error, onRetry, onSelect }: SidebarProps) {
+export default function ChatSidebar({ list, chat, error, onRetry, onSelect, onChanged }: SidebarProps) {
   const drawer = useRef<HTMLDialogElement>(null);
+  const [editing, setEditing] = useState<Conversation | null>(null);
   const mobile = useSyncExternalStore(watchViewport, () => compact.matches);
   const previews = useChatImages(list);
 
@@ -59,21 +62,23 @@ export default function ChatSidebar({ list, chat, error, onRetry, onSelect }: Si
         {Object.entries(groupedChats(list)).map(([group, rows]) => (
           <section key={group}>
             <h3>{group}</h3>
-            {rows.map(({ id, title, image_path }) => {
+            {rows.map((row) => {
+              const { id, title, image_path } = row;
               const url = image_path && previews?.[image_path];
               return (
-                <button
-                  className="chat-row"
-                  key={id}
-                  aria-current={chat === id ? "page" : undefined}
-                  title={title}
-                  onClick={() => select(id)}
-                >
-                  <span className="chat-thumb">
-                    {url ? <img src={url} loading="lazy" alt="" /> : <MessageCircle size={19} />}
-                  </span>
-                  <span className="chat-title">{title}</span>
-                </button>
+                <div key={id} className="chat-item">
+                  <button className="chat-row" aria-current={chat === id ? "page" : undefined}
+                    title={title} onClick={() => select(id)}>
+                    <span className="chat-thumb">
+                      {url ? <img src={url} loading="lazy" alt="" /> : <MessageCircle size={19} />}
+                    </span>
+                    <span className="chat-title">{title}</span>
+                  </button>
+                  <button className="chat-more" aria-label={`Rename or delete ${title}`}
+                    aria-haspopup="dialog" title="Rename or delete chat" onClick={() => setEditing(row)}>
+                    <Ellipsis size={19} />
+                  </button>
+                </div>
               );
             })}
           </section>
@@ -82,7 +87,13 @@ export default function ChatSidebar({ list, chat, error, onRetry, onSelect }: Si
     </aside>
   );
 
-  if (!mobile) return sidebar;
+  const options = editing && (
+    <ChatOptions chat={editing} onClose={() => setEditing(null)} onChanged={(id, title) => {
+      if (!title && chat === id) drawer.current?.close();
+      onChanged(id, title);
+    }} />
+  );
+  if (!mobile) return <>{sidebar}{options}</>;
   return (
     <>
       <div className="chat-mobile">
@@ -101,6 +112,7 @@ export default function ChatSidebar({ list, chat, error, onRetry, onSelect }: Si
       >
         {sidebar}
       </dialog>
+      {options}
     </>
   );
 }

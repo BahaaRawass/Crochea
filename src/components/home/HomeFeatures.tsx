@@ -25,7 +25,7 @@ const featureCards: FeatureCard[] = [
     title: "Creative Design Studio",
     text: "Describe a crochet idea and see it take shape.",
     action: "Start designing",
-    to: "/creative design",
+    to: "/creative-design",
     x: 441.88,
     y: 3470.08,
     rotate: -3.24,
