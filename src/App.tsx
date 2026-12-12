@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import Customize from "./pages/Customize";
@@ -8,7 +8,7 @@ import Cart from "./pages/Cart";
 import ProductDetails from "./pages/ProductDetails";
 import About from "./pages/About";
 import BuildCrochet from "./pages/BuildCrochet";
-import AIPage from "./pages/AIPage";
+import CreativeDesignStudio from "./pages/CreativeDesignStudio";
 import Library from "./pages/Library";
 import AuthPage from "./pages/Auth";
 import Wishlist from "./pages/Wishlist";
@@ -25,11 +25,6 @@ const router = createBrowserRouter([
       {
         path: "/studio",
         element: <Customize />,
-      },
-      {
-        // Old address of the Studio page.
-        path: "/customize",
-        element: <Navigate to="/studio" replace />,
       },
       {
         path: "/shop",
@@ -68,8 +63,8 @@ const router = createBrowserRouter([
         element: <BuildCrochet />,
       },
       {
-        path: "/ai",
-        element: <AIPage />,
+        path: "/creative-design",
+        element: <CreativeDesignStudio />,
       },
       {
         path: "/library",

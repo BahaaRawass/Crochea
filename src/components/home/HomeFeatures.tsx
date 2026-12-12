@@ -22,10 +22,10 @@ type FeatureCard = {
 // Text spelling follows the Figma design.
 const featureCards: FeatureCard[] = [
   {
-    title: "AI Product Generator",
-    text: "Turn your ideas and imagination into real crochet.",
-    action: "Try it Now",
-    to: "/ai",
+    title: "Creative Design Studio",
+    text: "Describe a crochet idea and see it take shape.",
+    action: "Start designing",
+    to: "/creative design",
     x: 441.88,
     y: 3470.08,
     rotate: -3.24,

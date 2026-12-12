@@ -8,7 +8,7 @@ import "./Customize.css";
 /*
  * Studio page — built from the "Studio" frame in the Crochea Figma file
  * ("Welcome to the Studio"). It shows the three tools side by side:
- *   1. AI Product Generator
+ *   1. Creative Design Studio
  *   2. Customization (colour, size, yarn, extra elements)
  *   3. See it in your space (AR)
  * Positions are Figma pixels (see src/utils/figmaLayout.ts).
@@ -29,36 +29,36 @@ const yarns = ["cotton", "acrylic", "mixed yarn"];
 // Left edge of the 1st, 2nd and 3rd option pill in a row.
 const pillLefts = [246, 368, 490];
 
-/** "+ Add reference image" — opens the file picker and shows the chosen file name. */
-function ReferenceImage({
-  left,
-  top,
-  id,
-}: {
-  left: number;
-  top: number;
-  id: string;
-}) {
-  const [fileName, setFileName] = useState("");
+// /** "+ Add reference image" — opens the file picker and shows the chosen file name. */
+// function ReferenceImage({
+//   left,
+//   top,
+//   id,
+// }: {
+//   left: number;
+//   top: number;
+//   id: string;
+// }) {
+//   const [fileName, setFileName] = useState("");
 
-  return (
-    <label className="customize__reference" htmlFor={id} style={box(left, top, 340, 40)}>
-      <span className="figma-flow customize__reference-row" style={{ fontSize: px(18) }}>
-        <span className="customize__reference-plus" style={{ fontSize: px(31) }}>
-          +
-        </span>
-        <span>{fileName || " Add reference image"}</span>
-      </span>
-      <input
-        id={id}
-        className="customize__file"
-        type="file"
-        accept="image/*"
-        onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
-      />
-    </label>
-  );
-}
+//   return (
+//     <label className="customize__reference" htmlFor={id} style={box(left, top, 340, 40)}>
+//       <span className="figma-flow customize__reference-row" style={{ fontSize: px(18) }}>
+//         <span className="customize__reference-plus" style={{ fontSize: px(31) }}>
+//           +
+//         </span>
+//         <span>{fileName || " Add reference image"}</span>
+//       </span>
+//       <input
+//         id={id}
+//         className="customize__file"
+//         type="file"
+//         accept="image/*"
+//         onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+//       />
+//     </label>
+//   );
+// }
 
 export default function Customize() {
   useDocumentTitle("Studio");
@@ -94,7 +94,7 @@ export default function Customize() {
           </span>
         </h1>
 
-        {/* 1. AI Product Generator -------------------------------------- */}
+        {/* 1. Creative Design Studio ------------------------------------ */}
         <section aria-labelledby="ai-title">
           <div className="customize__card customize__card--pink" style={box(122, 391, 1487, 590)} />
           <div className="customize__card-inner customize__card-inner--white" style={box(163, 432, 1405, 508)} />
@@ -102,9 +102,9 @@ export default function Customize() {
           <img style={box(225, 492.5, 26, 26)} src="/images/customize/sparkle-large.svg" alt="" />
           <img style={box(243.8, 487.1, 14.5, 14.5)} src="/images/customize/sparkle-small.svg" alt="" />
           <h2 id="ai-title" className="customize__section-title customize__pink-text" style={text(264.7, 476, 42)}>
-            AI Product Generator
+            Creative Design Studio
           </h2>
-          <p style={text(225, 530, 21.44, 519)}>Turn your ideas and imagination into real crochet.</p>
+          <p style={text(225, 530, 21.44, 519)}>Describe a crochet idea and see it take shape.</p>
 
           <label
             htmlFor="ai-idea"
@@ -117,18 +117,19 @@ export default function Customize() {
             id="ai-idea"
             className="customize__textarea"
             style={{ ...box(227, 661, 525, 160), fontSize: px(21.44) }}
-            placeholder="I want a red bag and white goose..."
+            placeholder="A red crochet bag with little white geese…"
+            maxLength={2048}
             value={idea}
             onChange={(event) => setIdea(event.target.value)}
           />
-          <ReferenceImage id="ai-reference" left={246} top={823} />
+          {/* <ReferenceImage id="ai-reference" left={246} top={823} /> */}
           <button
             type="button"
             className="figma-pill"
             style={{ ...box(579, 829, 169, 38), fontSize: px(22.4) }}
-            onClick={() => navigate("/ai", { state: { idea } })}
+            onClick={() => navigate("/creative-design", { state: { idea } })}
           >
-            Generate
+            Open chat
           </button>
 
           <div className="customize__preview" style={box(874, 476, 628, 435)} />
@@ -214,7 +215,7 @@ export default function Customize() {
             value={elements}
             onChange={(event) => setElements(event.target.value)}
           />
-          <ReferenceImage id="custom-reference" left={244} top={1620} />
+          {/* <ReferenceImage id="custom-reference" left={244} top={1620} /> */}
           <button
             type="button"
             className="figma-pill"

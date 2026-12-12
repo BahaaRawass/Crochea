@@ -128,7 +128,7 @@ export default function Library() {
             Make your own
           </h2>
           <p className="library-cta__text" style={box(110, 180, 0, 560)}>
-            Design a piece with our AI generator or build your own crochet, then press Share. It joins the Library with your name for everyone to see.
+            Create a piece in the Creative Design Studio or customize a product. Share it with the community under your name.
           </p>
           <ol className="library-steps" style={box(110, 300)}>
             <li>Create it with AI or build your own</li>
@@ -136,8 +136,8 @@ export default function Library() {
             <li>Give it a title: it appears here</li>
           </ol>
           <div className="library-cta__buttons" style={box(110, 480)}>
-            <Link to="/ai" className="library-button library-button--solid">
-              ✦ Try the AI generator
+            <Link to="/creative design" className="library-button library-button--solid">
+              ✦ Creative Design Studio
             </Link>
             <Link to="/studio" className="library-button">
               Customize a product

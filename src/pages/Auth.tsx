@@ -25,6 +25,7 @@ function AuthForm({ mode }: AuthPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const backTo = returnPath(location.state);
+  const returnOptions = { replace: true, state: location.state?.returnState };
   // Why we were sent here, e.g. "Log in to add things to your cart."
   const reason = (location.state as { reason?: unknown } | null)?.reason;
   const [submitting, setSubmitting] = useState(false);
@@ -46,7 +47,7 @@ function AuthForm({ mode }: AuthPageProps) {
     try {
       if (isLogin) {
         if (await SignInWithPassword(email, password))
-          navigate(backTo, { replace: true });
+          navigate(backTo, returnOptions);
         return;
       }
 
@@ -71,7 +72,7 @@ function AuthForm({ mode }: AuthPageProps) {
         setNotice("Check your email to confirm your account, then log in.");
         form.reset();
       } else if (!profileError) {
-        navigate(backTo, { replace: true });
+        navigate(backTo, returnOptions);
       }
     } catch {
       setError("We couldn't complete that request. Please try again.");
@@ -80,7 +81,7 @@ function AuthForm({ mode }: AuthPageProps) {
     }
   }
 
-  if (Session && !submitting && !error) return <Navigate to={backTo} replace />;
+  if (Session && !submitting && !error) return <Navigate to={backTo} {...returnOptions} />;
 
   return (
     <section className="contact-page auth-page" aria-labelledby="auth-heading">
