@@ -14,7 +14,7 @@ const navigation = [
 export default function Header() {
   const { Session, SignOut } = useAuth();
   const navigate = useNavigate();
-  const designing = useMatch("/creative design");
+  const designing = useMatch("/creative-design");
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 

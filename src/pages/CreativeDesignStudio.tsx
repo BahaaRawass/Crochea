@@ -245,6 +245,16 @@ function Studio({ user, idea }: { user: string; idea: string }) {
         chat={chat}
         error={error}
         onRetry={() => refresh((v) => v + 1)}
+        onChanged={(id, title) => {
+          setList((rows) => title
+            ? rows.map((row) => row.id === id ? { ...row, title } : row)
+            : rows.filter((row) => row.id !== id));
+          refresh((v) => v + 1);
+          if (!title && id === chat) {
+            start((v) => v + 1);
+            setParams({}, { replace: true });
+          }
+        }}
         onSelect={(id) => {
           if (id) {
             setParams({ chat: id });

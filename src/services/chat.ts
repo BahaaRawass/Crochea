@@ -10,6 +10,24 @@ export type Message = Pick<
 >;
 export type Turn = { message: string; requestId: string; conversationId?: string };
 
+type ChatChange = { action: "rename"; title: string } | { action: "delete" };
+
+export async function changeChat(conversationId: string, change: ChatChange) {
+  const { data, error } = await db.functions.invoke<{
+    title?: string;
+    deleted?: boolean;
+    cleanupPending?: boolean;
+  }>("manage_chat", { body: { conversationId, ...change } });
+  if (error?.context instanceof Response) {
+    const detail = await error.context.json().catch(() => null);
+    if (typeof detail?.error === "string") throw new Error(detail.error);
+  }
+  if (error || !data || (change.action === "rename" ? !data.title : !data.deleted)) {
+    throw new Error("Could not update your chat. Please try again.");
+  }
+  return data;
+}
+
 export async function conversations(user: string) {
   const rows: Conversation[] = [];
   for (let offset = 0;; offset += 100) {
