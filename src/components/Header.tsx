@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useMatch, useNavigate } from "react-router-dom";
 import { HeartIcon, LogOut, ShoppingCartIcon, UserRound } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
@@ -14,6 +14,7 @@ const navigation = [
 export default function Header() {
   const { Session, SignOut } = useAuth();
   const navigate = useNavigate();
+  const designing = useMatch("/creative design");
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
@@ -52,7 +53,8 @@ export default function Header() {
 
         <nav className="crochea-header__nav" aria-label="Main navigation">
           {navigation.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.to === "/"}>
+            <NavLink key={link.to} to={link.to} end={link.to === "/"}
+              className={designing && link.to === "/studio" ? "font-bold" : undefined}>
               {link.label}
             </NavLink>
           ))}
