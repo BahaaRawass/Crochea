@@ -29,7 +29,7 @@ const STEPS = [
 const TIPS = [
   ["Good light", "AR finds tables best in a bright room."],
   ["A clear, flat surface", "Tables, desks and floors work best."],
-  ["Give it space", "Step back a little to see the whole bag."],
+  ["Give it space", "Step back a little to see the whole piece."],
   ["Real size", "What you see is exactly how big it is."],
 ];
 
@@ -100,7 +100,7 @@ export default function ARPage() {
             Your Room
           </h1>
           <p className="ar-heading__subtitle" style={box(0, 402, 0, 1728)}>
-            Spin the bag in 3D, then place it on your table at its real size.
+            Spin it in 3D, then place it in your room at its real size.
           </p>
         </header>
 
@@ -163,7 +163,7 @@ export default function ARPage() {
                 </div>
               ))}
             </dl>
-            <p className="ar-size__note">The bag appears at its true size, handles included.</p>
+            <p className="ar-size__note">It appears at its true size in your room.</p>
           </div>
 
           <button type="button" className="ar-main-button" onClick={ar.start} disabled={!model || ar.Method === null || ar.Active}>
@@ -198,7 +198,7 @@ export default function ARPage() {
             <QrCode text={pageUrl} />
             <div>
               <p className="ar-qr__title">On a laptop?</p>
-              <p className="ar-qr__text">Scan this code with your phone to see the bag in your room.</p>
+              <p className="ar-qr__text">Scan this code with your phone to see it in your room.</p>
             </div>
           </div>
         </div>
