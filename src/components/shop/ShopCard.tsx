@@ -1,20 +1,14 @@
-import type { SyntheticEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { Link } from "react-router-dom";
 import { useShoppingBag } from "../../hooks/useShoppingBag";
 import type { ShopShowcaseItem } from "../../types/shop";
 import { HeartButton } from "../home/HomeParts";
 import { formatPrice, u } from "../home/layout";
+import { fitName, NAME_MARGIN } from "./fitName";
+import { checkCutout, knownCutout } from "./photoKind";
 import { box } from "./place";
 import type { CardSlot } from "./types";
 
-/** Photos fade in once downloaded; until then the box shows a soft shimmer. */
-function markLoaded(event: SyntheticEvent<HTMLImageElement>) {
-  event.currentTarget.dataset.loaded = "true";
-}
-
-function markIfLoaded(img: HTMLImageElement | null) {
-  if (img?.complete && img.naturalWidth > 0) img.dataset.loaded = "true";
-}
 
 type ShopCardProps = {
   slot: CardSlot;
@@ -30,6 +24,17 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
   const bag = useShoppingBag();
   const added = bag.inCart(product.id);
 
+  // Full photos fill the card's frame; cut-outs keep the design's place.
+  // Until the picture is checked it stays hidden (the box shows a shimmer).
+  const [cutout, setCutout] = useState(() => (image ? knownCutout(image) : undefined));
+  const onPhoto = (img: HTMLImageElement) => {
+    const result = checkCutout(img);
+    img.dataset.loaded = "true";
+    if (result !== cutout) setCutout(result);
+  };
+  const frame = inner ?? photo;
+  const fillsFrame = cutout === false;
+
   return (
     <article
       className="shop-card"
@@ -44,13 +49,27 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
         )}
         <span
           className="shop-card__photo"
-          style={{
-            ...box(photo[0], photo[1], photo[2], photo[3], photo[4]),
-            borderRadius: u(photo[5]),
-            background: photo[6] ?? undefined,
-          }}
+          style={
+            fillsFrame
+              ? { ...box(frame[0], frame[1], frame[2], frame[3], frame[4]), borderRadius: u(frame[5]) }
+              : {
+                  ...box(photo[0], photo[1], photo[2], photo[3], photo[4]),
+                  borderRadius: u(photo[5]),
+                  background: photo[6] ?? undefined,
+                }
+          }
         >
-          {image && <img src={image} alt="" ref={markIfLoaded} onLoad={markLoaded} />}
+          {image && (
+            <img
+              src={image}
+              alt=""
+              className={cutout ? "shop-card__img--cutout" : undefined}
+              ref={(img) => {
+                if (img?.complete && img.naturalWidth > 0) onPhoto(img);
+              }}
+              onLoad={(event: SyntheticEvent<HTMLImageElement>) => onPhoto(event.currentTarget)}
+            />
+          )}
         </span>
         {stroke && (
           <span
@@ -62,10 +81,17 @@ export default function ShopCard({ slot, item }: ShopCardProps) {
             }}
           />
         )}
-        <span className="shop-card__name" style={{ ...box(name[0], name[1], name[2]), fontSize: u(name[3]), color: name[4] }}>
+        <span
+          className="shop-card__name"
+          style={{ ...box(NAME_MARGIN, name[1], name[2], card[3] - NAME_MARGIN * 2), fontSize: u(fitName(product.name, name[3], card[3])), color: name[4] }}
+          title={product.name}
+        >
           {product.name}
         </span>
-        <span className="shop-card__price" style={{ ...box(price[0], price[1], price[2]), fontSize: u(price[3]), color: price[4] }}>
+        <span
+          className="shop-card__price"
+          style={{ ...box(NAME_MARGIN, price[1], price[2], card[3] - NAME_MARGIN * 2), fontSize: u(price[3]), color: price[4] }}
+        >
           {formatPrice(product.price)}
         </span>
       </Link>
