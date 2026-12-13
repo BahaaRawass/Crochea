@@ -246,6 +246,7 @@ export default function BuildCrochet() {
     elements,
     area: piece.area,
     outline: piece.outline,
+    yarnMask: shape.yarnMask,
     yarn,
   };
 
@@ -311,22 +312,35 @@ export default function BuildCrochet() {
   // Photos with a white background: never darken them, or the background goes grey.
   if (piece.fillsFrame) brightness = Math.max(1, brightness);
 
-  // Cut-outs: overlays (colour, shine, texture) are painted only where the piece is.
-  const pieceMask = piece.fillsFrame
-    ? {}
-    : { maskImage: `url(${piece.image})`, WebkitMaskImage: `url(${piece.image})` };
-  const photoFilter = [recolor ? `grayscale(1) brightness(${brightness})` : "", look.filter]
-    .filter(Boolean)
-    .join(" ");
+  /*
+   * Only the YARN changes, not the whole photo: the yarn mask (read from the
+   * photo, see usePhotoShape) is solid where the main yarn is, so a top worn by
+   * a person changes colour while her skin, the background and details in
+   * other colours (like cherries) keep their real colours.
+   * Without a mask (photo not read yet) the whole piece is used, as before.
+   */
+  const yarnMask = shape.yarnMask
+    ? {
+        maskImage: `url(${shape.yarnMask})`,
+        WebkitMaskImage: `url(${shape.yarnMask})`,
+        // The mask is the same size as the photo, so it is fitted the same way.
+        maskSize: piece.fillsFrame ? "cover" : "contain",
+        WebkitMaskSize: piece.fillsFrame ? "cover" : "contain",
+      }
+    : piece.fillsFrame
+      ? {}
+      : { maskImage: `url(${piece.image})`, WebkitMaskImage: `url(${piece.image})` };
+  const recolorFilter = [`grayscale(1) brightness(${brightness})`, look.filter].filter(Boolean).join(" ");
 
   /**
    * The product photo with the chosen colour, yarn and elements:
-   *  - fuzz:    a blurred copy behind the piece (soft halo, like wool)
-   *  - photo:   recoloured + the yarn's filter (brighter, softer, more contrast…)
-   *  - tint:    the chosen colour
-   *  - texture: the yarn's surface (fine stitches, fluffy fibres, velvet)
-   *  - sheen:   a band of light for shiny yarns (bamboo, acrylic…)
-   *  - speckle: flecks of other colours (mixed yarn)
+   *  - fuzz:     a blurred copy behind the piece (soft halo, like wool)
+   *  - photo:    the real photo, with the yarn's filter
+   *  - recolour: the same photo in grey, lighter or darker, only where the yarn is
+   *  - tint:     the chosen colour, only where the yarn is
+   *  - texture:  the yarn's surface (fine stitches, fluffy fibres, velvet)
+   *  - sheen:    a band of light for shiny yarns (bamboo, acrylic…)
+   *  - speckle:  flecks of other colours (mixed yarn)
    */
   const preview = (left: number, top: number, sizePx: number) => (
     <>
@@ -344,7 +358,7 @@ export default function BuildCrochet() {
             src={piece.image}
             alt=""
             style={{
-              filter: `${photoFilter} blur(${2 + look.fuzz * 3}px)`,
+              filter: `${recolor ? recolorFilter : look.filter} blur(${2 + look.fuzz * 3}px)`,
               opacity: 0.35 + look.fuzz * 0.35,
             }}
           />
@@ -352,26 +366,29 @@ export default function BuildCrochet() {
         <img
           src={piece.image}
           alt={`${piece.name}${recolor ? ` in ${colorLabel}` : ""}, ${yarn}`}
-          style={photoFilter ? { filter: photoFilter } : undefined}
+          style={look.filter ? { filter: look.filter } : undefined}
         />
         {recolor && (
-          <span className="build-photo__layer build-photo__tint" style={{ background: colorValue, ...pieceMask }} />
+          <>
+            <img className="build-photo__recolor" src={piece.image} alt="" style={{ filter: recolorFilter, ...yarnMask }} />
+            <span className="build-photo__layer build-photo__tint" style={{ background: colorValue, ...yarnMask }} />
+          </>
         )}
         <span
           className="build-photo__layer build-photo__texture"
           style={{
             backgroundImage: yarnTextures[look.texture],
             opacity: look.texture === "fine" ? 0.18 : 0.3 + look.fuzz * 0.2,
-            ...pieceMask,
+            ...yarnMask,
           }}
         />
         {look.sheen > 0 && (
-          <span className="build-photo__layer build-photo__sheen" style={{ opacity: look.sheen, ...pieceMask }} />
+          <span className="build-photo__layer build-photo__sheen" style={{ opacity: look.sheen, ...yarnMask }} />
         )}
         {look.speckle && (
           <span
             className="build-photo__layer build-photo__speckle"
-            style={{ backgroundImage: yarnTextures.speckle, ...pieceMask }}
+            style={{ backgroundImage: yarnTextures.speckle, ...yarnMask }}
           />
         )}
       </div>

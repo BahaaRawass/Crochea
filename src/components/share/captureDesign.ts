@@ -24,6 +24,8 @@ export type DesignToCapture = {
   area: [number, number, number, number];
   /** The piece's outline (from its photo), so the patches sit on the piece like in the preview. */
   outline?: PieceOutline | null;
+  /** Where the main yarn is in the photo (a picture the same size as it), if known. */
+  yarnMask?: string | null;
   /** The chosen yarn (changes the look: shine, fuzz, texture…). */
   yarn?: string;
 };
@@ -114,27 +116,36 @@ export async function captureDesign(design: DesignToCapture): Promise<Blob> {
   base.context.drawImage(photo, placed.x, placed.y, placed.w, placed.h);
   if ("filter" in base.context) base.context.filter = "none";
 
-  // 2. The new colour.
+  // Where the yarn is: the yarn mask, placed exactly like the photo.
+  // (Without one, the whole piece is used, as before.)
+  const yarnMask = design.yarnMask ? await loadImage(design.yarnMask) : null;
+  const keepOnlyYarn = (layer: { context: CanvasRenderingContext2D }) => {
+    layer.context.globalCompositeOperation = "destination-in";
+    if (yarnMask) layer.context.drawImage(yarnMask, placed.x, placed.y, placed.w, placed.h);
+    else if (!design.fillsFrame) layer.context.drawImage(photo, placed.x, placed.y, placed.w, placed.h);
+    else layer.context.drawImage(base.element, 0, 0);
+    layer.context.globalCompositeOperation = "source-over";
+  };
+
+  // 2. The new colour, only on the yarn: a grey, lighter/darker copy of the
+  //    photo is coloured, cut to the yarn, and laid over the real photo.
   if (design.colorValue) {
-    greyAndBrighten(base.context, base.element.width, base.element.height, design.brightness);
+    const recoloured = canvas(width, height);
+    recoloured.context.drawImage(base.element, 0, 0);
+    greyAndBrighten(recoloured.context, width, height, design.brightness);
     const tint = canvas(width, height);
     tint.context.fillStyle = design.colorValue;
-    if (design.fillsFrame) {
-      tint.context.beginPath();
-      tint.context.roundRect(area.x, area.y, area.w, area.h, FRAME.radius * SIZE);
-      tint.context.fill();
-    } else {
-      tint.context.fillRect(0, 0, width, height);
-      tint.context.globalCompositeOperation = "destination-in";
-      tint.context.drawImage(photo, placed.x, placed.y, placed.w, placed.h);
-    }
-    base.context.globalCompositeOperation = "color";
-    base.context.drawImage(tint.element, 0, 0);
-    base.context.globalCompositeOperation = "source-over";
+    tint.context.fillRect(0, 0, width, height);
+    keepOnlyYarn(tint);
+    recoloured.context.globalCompositeOperation = "color";
+    recoloured.context.drawImage(tint.element, 0, 0);
+    recoloured.context.globalCompositeOperation = "source-over";
+    keepOnlyYarn(recoloured);
+    base.context.drawImage(recoloured.element, 0, 0);
   }
 
-  // 3. The yarn: texture, shine and coloured flecks, only where the piece is.
-  await paintYarn(base, look, { x: placed.x, y: placed.y, w: placed.w, h: placed.h }, design.fillsFrame ? null : photo);
+  // 3. The yarn: texture, shine and coloured flecks, only on the yarn.
+  await paintYarn(base, look, keepOnlyYarn);
 
   // 4. The patches, tilted a little like in the preview.
   const spots = placeElements(design.elements, design.area, design.outline);
@@ -164,8 +175,7 @@ export async function captureDesign(design: DesignToCapture): Promise<Blob> {
 async function paintYarn(
   base: { element: HTMLCanvasElement; context: CanvasRenderingContext2D },
   look: ReturnType<typeof yarnLook>,
-  placed: { x: number; y: number; w: number; h: number },
-  cutout: HTMLImageElement | null,
+  keepOnlyYarn: (layer: { context: CanvasRenderingContext2D }) => void,
 ) {
   const width = base.element.width;
   const height = base.element.height;
@@ -194,10 +204,8 @@ async function paintYarn(
     layer.context.globalAlpha = 1;
   }
 
-  // Keep the layer only where the piece is (cut-outs) or where the photo is (framed photos).
-  layer.context.globalCompositeOperation = "destination-in";
-  if (cutout) layer.context.drawImage(cutout, placed.x, placed.y, placed.w, placed.h);
-  else layer.context.drawImage(base.element, 0, 0);
+  // Keep the layer only where the yarn is.
+  keepOnlyYarn(layer);
 
   base.context.globalCompositeOperation = "soft-light";
   base.context.drawImage(layer.element, 0, 0);
