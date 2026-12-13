@@ -292,7 +292,7 @@
 .product-quantity {
   display: flex;
   align-items: center;
-  gap: calc(26 * var(--u));
+  gap: calc(11 * var(--u));
   height: calc(64 * var(--u));
   padding: 0 calc(24 * var(--u));
   border: calc(2 * var(--u)) solid var(--pink);
@@ -315,11 +315,28 @@
   cursor: default;
 }
 
-.product-quantity output {
-  min-width: calc(18 * var(--u));
-  text-align: center;
-  font-size: calc(24 * var(--u));
-  font-weight: 600;
+.product-quantity input {
+  font-size: max(16px, calc(24 * var(--u)));
+}
+
+@media (max-width: 800px) {
+  .product-quantity {
+    min-height: 28px;
+    gap: 0;
+    padding: 0;
+    border-radius: 2rem;
+  }
+  .product-quantity button {
+    min-width: clamp(14px, 4vw, 24px);
+    min-height: 24px;
+    font-size: 14px;
+  }
+  .product-quantity input {
+    width: 1.65em;
+  }
+  .product-add {
+    min-height: 24px;
+  }
 }
 
 .product-add {

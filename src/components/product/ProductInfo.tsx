@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useShoppingBag } from "../../hooks/useShoppingBag";
 import type { ProductDetails } from "../../types/products";
 import { preloadArPage } from "../ar/preload";
+import QuantityInput from "../bag/QuantityInput";
 import { HEART_PATH } from "../home/icons";
 import { formatPrice } from "../home/layout";
 import { box } from "../shop/place";
@@ -67,7 +68,7 @@ export default function ProductInfo({ product }: { product: ProductDetails }) {
           >
             −
           </button>
-          <output aria-live="polite">{quantity}</output>
+          <QuantityInput name={product.name} quantity={quantity} max={MAX_QUANTITY} onCommit={setQuantity} />
           <button
             type="button"
             aria-label="One more"
