@@ -9,6 +9,10 @@ import { useEffect, useState } from "react";
  *               ([left, top, right, bottom], 0–1).
  *  - outline:   which parts of the preview square are the piece itself (a grid),
  *               so the crochet elements are placed ON the piece, never outside it.
+ *  - yarnMask:  a picture (same size as the photo) that is solid where the main
+ *               yarn is and see-through everywhere else (skin, background,
+ *               details in other colours). The new colour is painted only there,
+ *               so a top on a person changes colour but the person doesn't.
  *
  * The preview square is how the page shows the photo:
  *  - cut-outs fill the square ("contain"),
@@ -35,18 +39,27 @@ export type PhotoShape = {
   lightness: number;
   area: [number, number, number, number];
   outline: PieceOutline | null;
+  /** Where the main yarn is (a PNG picture as a data: address), or null if unknown. */
+  yarnMask: string | null;
 };
 
 // Used until the photo is read, and for photos that can't be read.
-const DEFAULT_SHAPE: PhotoShape = { cutout: false, lightness: 0.5, area: [0.28, 0.4, 0.72, 0.76], outline: null };
+const DEFAULT_SHAPE: PhotoShape = {
+  cutout: false,
+  lightness: 0.5,
+  area: [0.28, 0.4, 0.72, 0.76],
+  outline: null,
+  yarnMask: null,
+};
 
 const SAMPLE = 160; // the photo is read at this small size (fast)
+const MASK_SAMPLE = 360; // the yarn mask is made at this size (sharper edges)
 const cache = new Map<string, PhotoShape>();
 
 type Pixels = { data: Uint8ClampedArray; width: number; height: number };
 
-function readPixels(image: HTMLImageElement): Pixels | null {
-  const scale = SAMPLE / Math.max(image.naturalWidth, image.naturalHeight);
+function readPixels(image: HTMLImageElement, sample = SAMPLE): Pixels | null {
+  const scale = sample / Math.max(image.naturalWidth, image.naturalHeight);
   const width = Math.max(1, Math.round(image.naturalWidth * scale));
   const height = Math.max(1, Math.round(image.naturalHeight * scale));
   const canvas = document.createElement("canvas");
@@ -148,6 +161,274 @@ function depthOf(cells: Uint8Array, size: number) {
   return depth;
 }
 
+/* ---------------- Finding the main yarn in the photo ---------------- */
+
+/** sRGB (0–255) to Lab colour (L 0–100), which matches how people see colour differences. */
+function toLab(r: number, g: number, b: number): [number, number, number] {
+  const linear = (c: number) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const R = linear(r);
+  const G = linear(g);
+  const B = linear(b);
+  const x = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047;
+  const y = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+  const z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+/**
+ * Colour difference, caring less about light/dark than about the colour itself,
+ * because the same yarn is lighter in the light and darker in the stitches' shadows.
+ */
+function difference(a: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number) {
+  const dL = (a[i] - b[j]) * 0.3;
+  const da = a[i + 1] - b[j + 1];
+  const db = a[i + 2] - b[j + 2];
+  return Math.sqrt(dL * dL + da * da + db * db);
+}
+
+/** Skin tones: warm (orange-ish), medium saturation (a common photo rule). */
+function looksLikeSkin(L: number, a: number, b: number) {
+  const hue = (Math.atan2(b, a) * 180) / Math.PI; // 0 = red, 90 = yellow
+  const chroma = Math.hypot(a, b);
+  return L > 20 && L < 90 && hue > 25 && hue < 75 && chroma > 10 && chroma < 50;
+}
+
+/**
+ * Finds the main yarn of the piece and makes the yarn mask:
+ *  1. groups the colours of the piece (k-means), giving more weight to the
+ *     middle of the photo and less to skin-coloured groups,
+ *  2. the biggest group is the main yarn,
+ *  3. every pixel close to that colour (and connected to the main area) is yarn,
+ *  4. small holes (the shadows between stitches) are filled and the edge is softened.
+ */
+function findYarn(image: HTMLImageElement, cutout: boolean) {
+  const pixels = readPixels(image, MASK_SAMPLE);
+  if (!pixels) return null;
+  const { data, width, height } = pixels;
+  const total = width * height;
+  const lab = new Float32Array(total * 3);
+  for (let p = 0; p < total; p++) {
+    const [L, A, B] = toLab(data[p * 4], data[p * 4 + 1], data[p * 4 + 2]);
+    lab[p * 3] = L;
+    lab[p * 3 + 1] = A;
+    lab[p * 3 + 2] = B;
+  }
+  // Cut-outs: the piece is every solid pixel.
+  // Photos: any pixel can be the piece. Crochet always has texture (stitches,
+  // holes, loops) while walls and backgrounds are smooth, so only textured
+  // pixels count ("textured" = the brightness varies around the pixel).
+  const onPiece = (p: number) => (cutout ? data[p * 4 + 3] > 160 : true);
+  const textured = cutout ? new Uint8Array(total).fill(1) : textureMap(lab, width, height);
+
+  // 1. Sample pixels of the piece, weighted towards the middle of the photo.
+  const samples: number[] = [];
+  const weights: number[] = [];
+  const step = Math.max(1, Math.floor(Math.sqrt(total / 7000)));
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      const p = y * width + x;
+      if (!onPiece(p) || !textured[p]) continue;
+      const dx = (x / width - 0.5) * 2;
+      const dy = (y / height - 0.5) * 2;
+      samples.push(p);
+      weights.push(Math.max(0.15, 1 - (dx * dx + dy * dy) * 0.6));
+    }
+  }
+  if (samples.length < 50) return null;
+
+  // k-means with 6 groups (starting points spread over the samples).
+  const groups = 6;
+  const centres = new Float32Array(groups * 3);
+  for (let k = 0; k < groups; k++) {
+    const p = samples[Math.floor(((k + 0.5) / groups) * samples.length)];
+    centres.set(lab.subarray(p * 3, p * 3 + 3), k * 3);
+  }
+  const owner = new Int8Array(samples.length);
+  for (let round = 0; round < 12; round++) {
+    const sums = new Float64Array(groups * 4);
+    for (let s = 0; s < samples.length; s++) {
+      const i = samples[s] * 3;
+      let best = 0;
+      let bestDistance = Infinity;
+      for (let k = 0; k < groups; k++) {
+        const d = difference(lab, i, centres, k * 3);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = k;
+        }
+      }
+      owner[s] = best;
+      sums[best * 4] += lab[i] * weights[s];
+      sums[best * 4 + 1] += lab[i + 1] * weights[s];
+      sums[best * 4 + 2] += lab[i + 2] * weights[s];
+      sums[best * 4 + 3] += weights[s];
+    }
+    for (let k = 0; k < groups; k++) {
+      const w = sums[k * 4 + 3];
+      if (w > 0) centres.set([sums[k * 4] / w, sums[k * 4 + 1] / w, sums[k * 4 + 2] / w], k * 3);
+    }
+  }
+
+  // 2. The main yarn = the biggest group (skin-coloured groups count much less).
+  const size = new Float64Array(groups);
+  for (let s = 0; s < samples.length; s++) size[owner[s]] += weights[s];
+  let yarnGroup = 0;
+  let bestScore = -1;
+  for (let k = 0; k < groups; k++) {
+    const skin = looksLikeSkin(centres[k * 3], centres[k * 3 + 1], centres[k * 3 + 2]);
+    const score = size[k] * (skin ? 0.3 : 1);
+    if (score > bestScore) {
+      bestScore = score;
+      yarnGroup = k;
+    }
+  }
+  // How spread out the yarn's colours are decides how close a pixel must be.
+  const spread: number[] = [];
+  for (let s = 0; s < samples.length; s++) {
+    if (owner[s] === yarnGroup) spread.push(difference(lab, samples[s] * 3, centres, yarnGroup * 3));
+  }
+  spread.sort((a, b) => a - b);
+  const limit = Math.min(30, Math.max(12, (spread[Math.floor(spread.length * 0.9)] ?? 12) * 1.35));
+
+  // 3. Every pixel of the piece close to the yarn colour.
+  let mask = new Uint8Array(total);
+  for (let p = 0; p < total; p++) {
+    if (onPiece(p) && textured[p] && difference(lab, p * 3, centres, yarnGroup * 3) < limit) mask[p] = 1;
+  }
+
+  // 4. Fill the stitch shadows (close small gaps), then keep the main area(s) only.
+  const grow = (from: Uint8Array, keepIf: 0 | 1) => {
+    const out = new Uint8Array(total);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const p = y * width + x;
+        let all = true;
+        let any = false;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const nx = x + ox;
+            const ny = y + oy;
+            const v = nx >= 0 && ny >= 0 && nx < width && ny < height ? from[ny * width + nx] : 0;
+            if (v) any = true;
+            else all = false;
+          }
+        }
+        out[p] = keepIf ? (any ? 1 : 0) : all ? 1 : 0;
+      }
+    }
+    return out;
+  };
+  mask = grow(grow(grow(grow(grow(grow(mask, 1), 1), 1), 0), 0), 0); // close: grow 3×, shrink 3×
+  for (let p = 0; p < total; p++) if (!onPiece(p)) mask[p] = 0;
+  keepBigAreas(mask, width, height);
+
+  // How light the yarn is.
+  let light = 0;
+  let count = 0;
+  for (let p = 0; p < total; p++) {
+    if (!mask[p]) continue;
+    light += (0.2126 * data[p * 4] + 0.7152 * data[p * 4 + 1] + 0.0722 * data[p * 4 + 2]) / 255;
+    count++;
+  }
+  if (count < total * 0.01) return null;
+
+  // 5. The mask picture: white where the yarn is, with a soft edge.
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  const picture = context.createImageData(width, height);
+  for (let p = 0; p < total; p++) {
+    picture.data[p * 4] = 255;
+    picture.data[p * 4 + 1] = 255;
+    picture.data[p * 4 + 2] = 255;
+    picture.data[p * 4 + 3] = mask[p] ? 255 : 0;
+  }
+  context.putImageData(picture, 0, 0);
+  const soft = document.createElement("canvas");
+  soft.width = width;
+  soft.height = height;
+  const softContext = soft.getContext("2d");
+  if (softContext && "filter" in softContext) {
+    softContext.filter = "blur(0.8px)";
+    softContext.drawImage(canvas, 0, 0);
+  }
+  return { mask: (softContext ? soft : canvas).toDataURL("image/png"), lightness: light / count };
+}
+
+/**
+ * Which pixels have texture: the brightness (L) changes around them, measured
+ * as the spread of brightness in a small square around each pixel.
+ * Only for photos with a background; cut-outs are all piece anyway.
+ */
+function textureMap(lab: Float32Array, width: number, height: number) {
+  // Sums and sums of squares of brightness, so any square's average is quick to get.
+  const sum = new Float64Array((width + 1) * (height + 1));
+  const squares = new Float64Array((width + 1) * (height + 1));
+  for (let y = 0; y < height; y++) {
+    let rowSum = 0;
+    let rowSquares = 0;
+    for (let x = 0; x < width; x++) {
+      const L = lab[(y * width + x) * 3];
+      rowSum += L;
+      rowSquares += L * L;
+      const i = (y + 1) * (width + 1) + (x + 1);
+      sum[i] = sum[i - width - 1] + rowSum;
+      squares[i] = squares[i - width - 1] + rowSquares;
+    }
+  }
+  const radius = 3;
+  const out = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.max(0, y - radius);
+    const y1 = Math.min(height, y + radius + 1);
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.max(0, x - radius);
+      const x1 = Math.min(width, x + radius + 1);
+      const n = (x1 - x0) * (y1 - y0);
+      const a = y0 * (width + 1);
+      const b = y1 * (width + 1);
+      const s = sum[b + x1] - sum[b + x0] - sum[a + x1] + sum[a + x0];
+      const q = squares[b + x1] - squares[b + x0] - squares[a + x1] + squares[a + x0];
+      const variance = q / n - (s / n) * (s / n);
+      out[y * width + x] = variance > 2.2 * 2.2 ? 1 : 0;
+    }
+  }
+  return out;
+}
+
+/** Keeps the biggest yarn area, and any other area at least 6% of its size (like a strap). */
+function keepBigAreas(mask: Uint8Array, width: number, height: number) {
+  const label = new Int32Array(mask.length).fill(-1);
+  const sizes: number[] = [];
+  const stack: number[] = [];
+  for (let start = 0; start < mask.length; start++) {
+    if (!mask[start] || label[start] !== -1) continue;
+    const id = sizes.length;
+    let count = 0;
+    label[start] = id;
+    stack.push(start);
+    while (stack.length) {
+      const p = stack.pop() as number;
+      count++;
+      const x = p % width;
+      const y = (p - x) / width;
+      if (x > 0 && mask[p - 1] && label[p - 1] === -1) (label[p - 1] = id), stack.push(p - 1);
+      if (x < width - 1 && mask[p + 1] && label[p + 1] === -1) (label[p + 1] = id), stack.push(p + 1);
+      if (y > 0 && mask[p - width] && label[p - width] === -1) (label[p - width] = id), stack.push(p - width);
+      if (y < height - 1 && mask[p + width] && label[p + width] === -1) (label[p + width] = id), stack.push(p + width);
+    }
+    sizes.push(count);
+  }
+  const biggest = Math.max(0, ...sizes);
+  for (let p = 0; p < mask.length; p++) if (mask[p] && sizes[label[p]] < biggest * 0.06) mask[p] = 0;
+}
+
 function readShape(image: HTMLImageElement): PhotoShape {
   const pixels = readPixels(image);
   if (!pixels) return DEFAULT_SHAPE;
@@ -190,6 +471,7 @@ function readShape(image: HTMLImageElement): PhotoShape {
     }
   }
   if (count < 6) return { ...DEFAULT_SHAPE, cutout };
+  const yarn = findYarn(image, cutout);
   keepBiggestBlob(cells, size);
 
   let left = size;
@@ -208,7 +490,9 @@ function readShape(image: HTMLImageElement): PhotoShape {
 
   return {
     cutout,
-    lightness: Math.min(0.95, Math.max(0.08, total / count)),
+    // How light the yarn itself is (not the skin or background), to recolour it well.
+    lightness: Math.min(0.95, Math.max(0.08, yarn?.lightness ?? total / count)),
+    yarnMask: yarn?.mask ?? null,
     area: [left / size, top / size, right / size, bottom / size],
     outline: {
       cells,
