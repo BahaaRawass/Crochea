@@ -5,6 +5,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { box, px, text } from "../utils/figmaLayout";
 import "../styles/figma-page.css";
 import "./Whislist.css";
+import { ShoppingCartIcon } from "lucide-react";
 
 // Position of each card's top-left corner on the page.
 const cardPositions = [
@@ -202,11 +203,15 @@ export default function Wishlist() {
               setAdding(false);
             }}
           >
-            {adding
-              ? "Adding…"
-              : allInCart
-                ? "✓ All in your cart"
-                : "🛒 Add all to cart"}
+            {adding ? (
+              "Adding…"
+            ) : allInCart ? (
+              "✓ All in your cart"
+            ) : (
+              <div className="flex justify-center items-center gap-2">
+                <ShoppingCartIcon size={30} /> Add all to cart
+              </div>
+            )}
           </button>
         )}
 
