@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import QuantityInput from "../components/bag/QuantityInput";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { type CartLine, useShoppingBag } from "../hooks/useShoppingBag";
 
@@ -130,6 +131,7 @@ export default function Cart() {
   const [confirmClear, setConfirmClear] = useState(false);
   const orderButton = useRef<HTMLButtonElement>(null);
   const items = lines.map((line) => ({ line, ...describe(line) }));
+  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const subtotal = items.reduce(
     (sum, item) => sum + (item.line.selected ? item.price * item.line.quantity : 0),
     0,
@@ -142,6 +144,36 @@ export default function Cart() {
       aria-labelledby="cart-heading"
     >
       <h1 id="cart-heading">Your Cart</h1>
+      {ready && signedIn && itemCount > 0 && (
+        <div className="cart-page__clear">
+          {confirmClear ? (
+            <>
+              <span id="clear-question">
+                {itemCount === 1 ? "Remove this item?" : `Remove all ${itemCount} items?`}
+              </span>
+              <button
+                type="button"
+                className="cart-page__clear-yes"
+                aria-describedby="clear-question"
+                onClick={() => {
+                  setConfirmClear(false);
+                  setShowDetails(false);
+                  void clearCart();
+                }}
+              >
+                Yes, clear it
+              </button>
+              <button type="button" autoFocus aria-describedby="clear-question" onClick={() => setConfirmClear(false)}>
+                Keep my cart
+              </button>
+            </>
+          ) : (
+            <button type="button" onClick={() => setConfirmClear(true)}>
+              <Trash2 aria-hidden="true" /> Clear cart
+            </button>
+          )}
+        </div>
+      )}
       <div className="cart-page__body">
         {!ready ? (
           <div className="cart-page__empty" aria-busy="true">
@@ -223,9 +255,12 @@ export default function Cart() {
                           >
                             <Minus />
                           </button>
-                          <output aria-label={`Quantity of ${name}`}>
-                            {quantity}
-                          </output>
+                          <QuantityInput
+                            name={name}
+                            quantity={quantity}
+                            max={99}
+                            onCommit={(next) => void updateLine(id, { quantity: next })}
+                          />
                           <button
                             type="button"
                             aria-label={`Increase ${name} quantity`}
@@ -281,31 +316,6 @@ export default function Cart() {
                   Order Now
                 </button>
               )}
-              <div className="cart-page__clear">
-                {confirmClear ? (
-                  <>
-                    <span>Remove all {items.length} items?</span>
-                    <button
-                      type="button"
-                      className="cart-page__clear-yes"
-                      onClick={() => {
-                        setConfirmClear(false);
-                        setShowDetails(false);
-                        void clearCart();
-                      }}
-                    >
-                      Yes, clear it
-                    </button>
-                    <button type="button" onClick={() => setConfirmClear(false)}>
-                      Keep my cart
-                    </button>
-                  </>
-                ) : (
-                  <button type="button" onClick={() => setConfirmClear(true)}>
-                    <Trash2 aria-hidden="true" /> Clear cart
-                  </button>
-                )}
-              </div>
             </div>
           </>
         )}

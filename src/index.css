@@ -595,6 +595,46 @@
   font-size: 4.4375em;
   line-height: 1.42;
 }
+.cart-page__clear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  margin: 0 4% 1.5em;
+  color: #922946;
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-weight: 600;
+  text-align: center;
+}
+.cart-page__clear button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.7em 1.25em;
+  border: 2px solid var(--cart-pink);
+  border-radius: 2em;
+  background: #fff1f5;
+  transition: background-color 160ms, border-color 160ms;
+}
+.cart-page__clear svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.cart-page__clear button:hover {
+  background: var(--page-blush);
+}
+.cart-page__clear .cart-page__clear-yes {
+  background: #a63253;
+  border-color: #a63253;
+  color: white;
+}
+.cart-page__clear .cart-page__clear-yes:hover {
+  background: #84223e;
+  border-color: #84223e;
+}
 .cart-page__body {
   width: 86.1%;
   margin-inline: auto;
@@ -735,6 +775,7 @@
   gap: 0.85em;
   min-width: 11.8em;
   min-height: 2.28em;
+  padding-inline: 0.7em;
   margin-right: 0.55em;
   border-radius: 2em;
   background: white;
@@ -745,10 +786,31 @@
   background: #fec8d5;
   line-height: 1;
 }
+.quantity-input {
+  appearance: textfield;
+  width: 2em;
+  border-radius: 0.3em;
+  background: #fff1f5;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.quantity-input::-webkit-inner-spin-button,
+.quantity-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.quantity-input:focus {
+  background: white;
+  outline: 2px solid #922946;
+}
+.cart-line__quantity input {
+  font-size: max(16px, 1em);
+}
 .cart-line__quantity button {
   display: grid;
   place-items: center;
-  min-width: 1em;
+  min-width: 1.5em;
   min-height: 1.15em;
 }
 .cart-line__quantity svg {
@@ -930,9 +992,6 @@
     min-height: 32px;
     min-width: 32px;
   }
-  .cart-line__quantity {
-    padding-inline: 0.7em;
-  }
   .cart-line__quantity button {
     min-width: 24px;
   }
@@ -953,6 +1012,9 @@
 @media (max-width: 600px) {
   .cart-page {
     font-size: 14px;
+  }
+  .cart-page__clear span {
+    flex-basis: 100%;
   }
   .cart-list {
     gap: 1em;
