@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCategories } from "../hooks/useCategories";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { shopViewKey, useShopData, type ShopCatalog } from "../hooks/useShopData";
 import { u } from "../components/home/layout";
-import { CardRow, AllArrivals, AllBackground } from "../components/shop/ShopSections";
+import { CardRow, AllArrivals, AllBackground, MoreProducts } from "../components/shop/ShopSections";
 import ShopFilters from "../components/shop/ShopFilters";
 import ShopHero, { FeaturedArrow } from "../components/shop/ShopHero";
 import { SHOP_SLOTS } from "../components/shop/slots";
 import { ALL_FRAME_HEIGHT, CATEGORY_VIEWS, FOOTER_HEIGHT } from "../components/shop/views";
+import { BUTTON_SPACE, BUTTON_TOP, MORE_STEP, extraRowsHeight, moreSlot } from "../components/shop/moreGrid";
+import { useShopProducts } from "../hooks/useShopProducts";
 import type { ShopShowcaseItem } from "../types/shop";
 import "../pages/Home.css";
 import "./Shop.css";
@@ -70,21 +72,51 @@ export default function Shop() {
   const featured = Catalog?.all?.featured ?? noItems;
   const viewKey = shopViewKey(categoryId);
 
+  // "Load more": the rest of this filter's products, 8 more per click.
+  const products = useShopProducts();
+  const [more, setMore] = useState({ view: viewKey, count: 0 });
+  const shownMore = more.view === viewKey ? more.count : 0;
+  const rest = useMemo(() => {
+    const inGrid = new Set(ShopItems.grid.map((item) => item.product.id));
+    return products
+      .filter((product) => (categoryId === null || product.category_id === categoryId) && !inGrid.has(product.id))
+      .map(
+        ({ id, name, price, images }, index): ShopShowcaseItem => ({
+          section: "grid",
+          position: ShopItems.grid.length + index + 1,
+          image: images?.[0] ?? null,
+          product: { id, name, price, images },
+        }),
+      );
+  }, [products, categoryId, ShopItems.grid]);
+  const extra = Loading ? [] : rest.slice(0, shownMore);
+  const hasMore = !Loading && rest.length > extra.length;
+  const rowsHeight = extraRowsHeight(slots.grid.length + extra.length);
+  const shift = rowsHeight + (hasMore || extra.length > 0 ? BUTTON_SPACE : 0);
+  const extraSlots = extra.map((_, index) => moreSlot(slots.grid, index));
+
   return (
     <div className="shop" aria-busy={Loading}>
       {/* The canvas starts at the top of the Figma frame, under the sticky header. */}
-      <div className="shop__canvas" style={{ height: u(ALL_FRAME_HEIGHT - FOOTER_HEIGHT) }}>
+      <div className="shop__canvas" style={{ height: u(ALL_FRAME_HEIGHT - FOOTER_HEIGHT + shift) }}>
         <div className="shop__view">
           <ShopHero />
           <CardRow slots={slots.featured} items={featured} loading={Loading} />
           <FeaturedArrow />
-          <AllBackground />
+          <AllBackground shift={shift} />
           <ShopFilters ref={filtersRef} categories={Categories} activeId={categoryId} x={223} y={1378} onPreview={preview} />
           {/* Keyed by the filter so the new products float in. */}
           <section key={`grid-${viewKey}`} aria-label={`${category?.name ?? "All"} products`} aria-live="polite">
             <CardRow slots={slots.grid} items={ShopItems.grid} loading={Loading} />
+            <MoreProducts
+              items={extra}
+              slots={extraSlots}
+              hasMore={hasMore}
+              top={BUTTON_TOP + rowsHeight}
+              onMore={() => setMore({ view: viewKey, count: shownMore + MORE_STEP })}
+            />
           </section>
-          <AllArrivals key={`arrivals-${viewKey}`} slots={slots.arrivals} items={ShopItems.arrivals} loading={Loading} />
+          <AllArrivals key={`arrivals-${viewKey}`} slots={slots.arrivals} items={ShopItems.arrivals} loading={Loading} shift={shift} />
         </div>
       </div>
       {Error && (

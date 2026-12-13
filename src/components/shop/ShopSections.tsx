@@ -66,26 +66,43 @@ function ArrivalsPanel({ x, y, titleAt, children }: { x: number; y: number; titl
 
 /* ------------------------------------------------------------- "All" view */
 
-export function AllBackground() {
+/** `shift` is the room added under the grid by "Load more" (design pixels). */
+export function AllBackground({ shift = 0 }: { shift?: number }) {
   return (
     <div aria-hidden="true">
-      <div className="shop-band" style={box(-891.75, 1269, 0, 3542.5, 1143)} />
+      <div className="shop-band" style={box(-891.75, 1269, 0, 3542.5, 1143 + shift)} />
       <img className="shop-abs" style={box(-136, 1388, 0, 2340, 880)} src="/images/shop/backdrop.svg" alt="" />
-      <Stripes dx={0} top={2123} height={1204} />
+      <Stripes dx={0} top={2123 + shift} height={1204} />
       <Waves left={[-35, 1245]} right={[1262.92, 1245.31]} tone="pink" />
     </div>
   );
 }
 
-export function AllArrivals({ slots, items, loading }: { slots: CardSlot[]; items: ShopShowcaseItem[]; loading: boolean }) {
+export function AllArrivals({ slots, items, loading, shift = 0 }: { slots: CardSlot[]; items: ShopShowcaseItem[]; loading: boolean; shift?: number }) {
   return (
-    <>
+    <div className="shop-shifted" style={{ top: u(shift) }}>
       <ArrivalsPanel x={226} y={2458} titleAt={[651, 2480]}>
         <CardRow slots={slots} items={items} loading={loading} />
       </ArrivalsPanel>
       <div aria-hidden="true">
         <Waves left={[-57, 3302]} right={[1241, 3303]} tone="pink" />
       </div>
+    </div>
+  );
+}
+
+/** Extra products under the designed grid, and the button that adds more. */
+export function MoreProducts({ items, slots, hasMore, top, onMore }: { items: ShopShowcaseItem[]; slots: CardSlot[]; hasMore: boolean; top: number; onMore: () => void }) {
+  return (
+    <>
+      {items.map((item, index) => (
+        <ShopCard key={item.product.id} slot={slots[index]} item={item} />
+      ))}
+      {hasMore && (
+        <button type="button" className="shop-load-more" style={box(714, top, 0, 300, 64)} onClick={onMore}>
+          Load more
+        </button>
+      )}
     </>
   );
 }

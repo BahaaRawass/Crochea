@@ -17,3 +17,15 @@ export async function fetchShopShowcase() {
 
   return data;
 }
+
+export type ShopProduct = ShopShowcaseItem["product"] & { category_id: number | null };
+
+/** Every product (small columns only), for "Load more" under the designed grid. */
+export async function fetchShopProducts() {
+  const data = (await supabaseClient
+    .from("Products")
+    .select("id, name, price, images, category_id")
+    .order("id")) as Data<ShopProduct[]>;
+
+  return data;
+}
