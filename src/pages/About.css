@@ -67,3 +67,10 @@
 html:has(.about) {
   scroll-behavior: smooth;
 }
+
+.about__library-link {
+  box-sizing: border-box;
+  border: calc(2 * var(--u)) solid var(--pink);
+  background: white;
+  color: var(--pink);
+}

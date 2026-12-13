@@ -52,6 +52,13 @@ export default function HomeHero() {
       >
         Shop Now
       </Link>
+      <Link
+        to="/library"
+        className="home-hero__cta home-hero__cta--outline"
+        style={{ ...onPage(405.72, 744.82, 205, 51.714), fontSize: u(19.7) }}
+      >
+        Explore Library
+      </Link>
     </section>
   );
 }

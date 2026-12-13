@@ -198,6 +198,17 @@
   font-weight: 700;
 }
 
+.home-hero__cta--outline {
+  box-sizing: border-box;
+  border: calc(2.5 * var(--u)) solid white;
+  background: transparent;
+  color: white;
+}
+
+.home-hero__cta--outline:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+
 /* Best Seller cards ---------------------------------------------------- */
 
 .home-best-card {

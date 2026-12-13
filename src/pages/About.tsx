@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { Link } from "react-router-dom";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { box, centredBox, px, text } from "../utils/figmaLayout";
 import "../styles/figma-page.css";
@@ -62,6 +63,13 @@ export default function About() {
         >
           Read Our Story
         </a>
+        <Link
+          className="figma-pill about__library-link"
+          to="/library"
+          style={{ ...box(120, 514, 228, 59), fontSize: px(23.84) }}
+        >
+          Explore Library
+        </Link>
 
         {/* Hero: tilted photos (order matters: later ones sit on top) */}
         {heroPhotos.map(({ src, alt, card, photo }) => (
