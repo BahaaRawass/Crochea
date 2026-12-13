@@ -10,6 +10,8 @@ export default function MainLayout() {
   const { pathname } = useLocation();
   useScrollReveal();
 
+  const isAuthPage = pathname.startsWith("/login") || pathname.startsWith("/signup");
+
   const bag = useShoppingBagState();
   return (
     <>
@@ -22,7 +24,7 @@ export default function MainLayout() {
         </div>
       </main>
 
-      {!pathname.startsWith("/login") && <Footer />}
+      {!isAuthPage && <Footer />}
       {/* "Added to cart" and similar messages, on every page. */}
       <BagToast notice={bag.notice} onClose={bag.dismissNotice} />
       {/* New pages open at the top; Back returns to where you were. */}

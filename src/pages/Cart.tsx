@@ -37,11 +37,25 @@ function CardDetails({
         </button>
       </div>
       <p>Card type</p>
-      <img
+      <svg
         className="cart-payment__brands"
-        src="/icons/cart-payment-brands.webp"
-        alt="Mastercard, Visa and RuPay"
-      />
+        viewBox="0 0 880 257"
+        role="img"
+        aria-label="Mastercard, Visa and RuPay"
+      >
+        <defs>
+          {/* Tint the logos blush and cream while preserving the overlapping circles. */}
+          <filter id="payment-pastels" colorInterpolationFilters="sRGB">
+            <feColorMatrix values="
+              0     0     0     0  1
+             -0.10  0.37 -0.02  0  0.83
+             -0.27  0.26  0     0  1
+              0     0     0     1  0"
+            />
+          </filter>
+        </defs>
+        <image href="/icons/cart-payment-brands.webp" width="880" height="257" filter="url(#payment-pastels)" />
+      </svg>
       <fieldset disabled aria-label="Card details preview">
         <label>
           Name on Card
