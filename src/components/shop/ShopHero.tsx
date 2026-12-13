@@ -73,5 +73,5 @@ export default function ShopHero() {
 
 /** The arrow beside the featured card. */
 export function FeaturedArrow() {
-  return <img className="shop-abs" style={box(1483, 842, 0, 48, 48)} src="/images/shop/icon-right-circle.svg" alt="" />;
+  return <img className="shop-abs z-10" style={box(1483, 842, 0, 48, 48)} src="/images/shop/icon-right-circle.svg" alt="" />;
 }
